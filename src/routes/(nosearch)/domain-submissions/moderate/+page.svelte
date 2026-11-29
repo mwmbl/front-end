@@ -33,13 +33,13 @@
 		pathSegments,
 		reasonLabel,
 		rejectionDraft,
-		relativeTime,
 		whyLine,
 		type DecisionStatus,
 		type ModerationQueue,
 		type QueueItem,
 		type RejectionReason
 	} from '$lib/moderation';
+	import { relativeTime } from '$lib/time';
 	import {
 		NEW_SESSION,
 		current as sessionCurrent,

@@ -6,6 +6,7 @@
 	import { Label } from '@/components/ui/label';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import { deviceName } from '$lib/devices';
+	import { relativeTime } from '$lib/time';
 
 	const { data, form } = $props();
 
@@ -128,11 +129,11 @@
 				</div>
 				<div>
 					<dt class="inline font-medium">First seen:</dt>
-					<dd class="inline">{new Date(device.first_seen).toLocaleString()}</dd>
+					<dd class="inline">{relativeTime(device.first_seen)}</dd>
 				</div>
 				<div>
 					<dt class="inline font-medium">Last seen:</dt>
-					<dd class="inline">{new Date(device.last_seen).toLocaleString()}</dd>
+					<dd class="inline">{relativeTime(device.last_seen)}</dd>
 				</div>
 			</dl>
 			<AlertDialog.Root>
@@ -295,7 +296,7 @@
 						<span class="font-mono text-sm break-words whitespace-pre-wrap">{error.message}</span>
 						<span class="font-mono text-xs break-all">{error.location}</span>
 						<span class="text-xs">
-							{new Date(error.created_at).toLocaleString()} · {error.context} · version {error.crawler_version}
+							{relativeTime(error.created_at)} · {error.context} · version {error.crawler_version}
 						</span>
 					</li>
 				{/each}

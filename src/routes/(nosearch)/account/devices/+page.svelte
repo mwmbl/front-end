@@ -1,6 +1,7 @@
 <script lang="ts">
 	import * as Card from '@/components/ui/card';
 	import { deviceName } from '$lib/devices';
+	import { relativeTime } from '$lib/time';
 
 	const { data } = $props();
 </script>
@@ -44,7 +45,7 @@
 								</a>
 							</td>
 							<td class="px-4 py-3">{device.crawler_version ?? '–'}</td>
-							<td class="px-4 py-3">{new Date(device.last_seen).toLocaleString()}</td>
+							<td class="px-4 py-3">{relativeTime(device.last_seen)}</td>
 							<td class="px-4 py-3 text-right">
 								{activity ? activity.results_last_24h.toLocaleString() : '–'}
 							</td>

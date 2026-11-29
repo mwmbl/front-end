@@ -209,25 +209,6 @@ export function isActionable(item: QueueItem | undefined): boolean {
 	return action === 'APPROVE' || action === 'REJECT';
 }
 
-const RELATIVE = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
-const UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
-	['year', 365 * 24 * 60 * 60 * 1000],
-	['month', 30 * 24 * 60 * 60 * 1000],
-	['day', 24 * 60 * 60 * 1000],
-	['hour', 60 * 60 * 1000],
-	['minute', 60 * 1000]
-];
-
-/** "3 days ago" — the card says when a domain was first asked for, not the timestamp. */
-export function relativeTime(timestamp: string): string {
-	const elapsed = new Date(timestamp).getTime() - Date.now();
-	if (Number.isNaN(elapsed)) return '';
-	for (const [unit, ms] of UNITS) {
-		if (Math.abs(elapsed) >= ms) return RELATIVE.format(Math.round(elapsed / ms), unit);
-	}
-	return 'just now';
-}
-
 /** The path shown above a sample page's title, as breadcrumb segments. */
 export function pathSegments(url: string): string[] {
 	return url

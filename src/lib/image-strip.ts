@@ -50,6 +50,12 @@ export function parseDisplayCount(raw: unknown): number {
 	return typeof raw === 'number' && Number.isInteger(raw) && raw > 0 ? raw : DEFAULT_DISPLAY_COUNT;
 }
 
+// How many web results come before the strip: the API sends more than 0 when the query doesn't call
+// for images (mwmbl/mwmbl#673), so they're shown further down rather than not at all.
+export function parseImagesPosition(raw: unknown): number {
+	return typeof raw === 'number' && Number.isInteger(raw) && raw > 0 ? raw : 0;
+}
+
 export type StripTile =
 	| { kind: 'image'; index: number; flex: string }
 	| { kind: 'more'; flex: string };

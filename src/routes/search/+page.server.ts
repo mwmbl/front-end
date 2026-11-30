@@ -5,6 +5,7 @@ import {
 	DEFAULT_DISPLAY_COUNT,
 	parseDisplayCount,
 	parseImages,
+	parseImagesPosition,
 	type StripImage
 } from '$lib/image-strip';
 import { fetchHasMembership, seedSearchState } from '$lib/seed-search';
@@ -96,6 +97,7 @@ export async function load({ url, cookies, locals, setHeaders, request }) {
 	let seedResults: Result[] | null = null;
 	let seedImages: StripImage[] = [];
 	let imagesDisplayCount = DEFAULT_DISPLAY_COUNT;
+	let seedImagesPosition = 0;
 	let seedWidgets: Widget[] = [];
 	let searchMode: 'standard' | 'seed' = 'standard';
 	let seedUsage: { usage: number; limit: number } | null = null;
@@ -128,11 +130,13 @@ export async function load({ url, cookies, locals, setHeaders, request }) {
 					active_crawl_queries?: string[] | null;
 					images?: unknown;
 					images_display_count?: unknown;
+					images_position?: unknown;
 					widgets?: unknown;
 				} = await res.json();
 				seedResults = json.results.map(hitToResult);
 				seedImages = parseImages(json.images);
 				imagesDisplayCount = parseDisplayCount(json.images_display_count);
+				seedImagesPosition = parseImagesPosition(json.images_position);
 				seedWidgets = parseWidgets(json.widgets);
 				searchMode = 'seed';
 				if (json.monthly_usage != null && json.monthly_limit != null) {
@@ -168,6 +172,7 @@ export async function load({ url, cookies, locals, setHeaders, request }) {
 	const results: Result[] = seedResults ?? standardResults?.results ?? [];
 	const images = seedResults != null ? seedImages : (standardResults?.images ?? []);
 	if (standardResults) imagesDisplayCount = standardResults.imagesDisplayCount;
+	const imagesPosition = seedResults != null ? seedImagesPosition : 0;
 	const widgets = seedResults != null ? seedWidgets : (standardResults?.widgets ?? []);
 	// Don't let a cache keep serving the error page after the API recovers.
 	if (searchFailed) setHeaders({ 'cache-control': 'no-store' });
@@ -192,6 +197,7 @@ export async function load({ url, cookies, locals, setHeaders, request }) {
 			: results,
 		images,
 		imagesDisplayCount,
+		imagesPosition,
 		widgets,
 		searchFailed,
 		searchMode,

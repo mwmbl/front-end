@@ -27,6 +27,10 @@
 
 	const results = $derived(!wikipediaCard ? data.results : data.results.slice(1));
 
+	// The API's position counts the Wikipedia card's result, which isn't in `results`.
+	const stripFirst = $derived(data.imagesPosition === 0);
+	const stripAfter = $derived(wikipediaCard ? data.imagesPosition - 1 : data.imagesPosition);
+
 	// For arithmetic the API searches "calculator" instead, as the query has nothing to search for.
 	const calculation = $derived(data.widgets.some((widget) => widget.type === 'calculation'));
 </script>
@@ -109,23 +113,34 @@
 			/>
 		</div>
 		<Widgets widgets={data.widgets} query={data.query ?? ''} />
-		<!-- Keyed so a new search starts collapsed, with no sizes or failures from the last one. -->
-		{#key data.query}
-			<ImageStrip
-				images={data.images}
-				displayCount={data.imagesDisplayCount}
-				seed={data.searchMode === 'seed'}
-			/>
-		{/key}
+		{#snippet imageStrip()}
+			<!-- Keyed so a new search starts collapsed, with no sizes or failures from the last one. -->
+			{#key data.query}
+				<ImageStrip
+					images={data.images}
+					displayCount={data.imagesDisplayCount}
+					seed={data.searchMode === 'seed'}
+				/>
+			{/key}
+		{/snippet}
+		{#if stripFirst}
+			{@render imageStrip()}
+		{/if}
 		{#if calculation && data.results.length > 0}
 			<h2 class="text-muted-foreground -mb-2 text-sm font-medium">Calculators on the web</h2>
 		{/if}
 		{#if wikipediaCard}
 			<WikipediaCard result={data.results[0]} query={data.query} />
 		{/if}
-		{#each results as result}
+		{#each results as result, index}
+			{#if !stripFirst && index === stripAfter}
+				{@render imageStrip()}
+			{/if}
 			<SearchResult {result} query={data.query} />
 		{/each}
+		{#if !stripFirst && stripAfter >= results.length}
+			{@render imageStrip()}
+		{/if}
 		{#if data.searchFailed}
 			<div class="flex justify-center p-4">
 				<h2 class="text-2xl font-semibold">

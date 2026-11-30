@@ -5,7 +5,8 @@ import {
 	parseDisplayCount,
 	parseImages,
 	parseImagesPosition,
-	stripRows
+	stripRows,
+	stripSlot
 } from './image-strip';
 
 const apiImage = {
@@ -60,6 +61,19 @@ describe('parseImagesPosition', () => {
 		expect(parseImagesPosition(-1)).toBe(0);
 		expect(parseImagesPosition(2.5)).toBe(0);
 		expect(parseImagesPosition('3')).toBe(0);
+	});
+});
+
+describe('stripSlot', () => {
+	it('puts the strip before everything at position 0, card or not', () => {
+		expect(stripSlot(0, false)).toBeNull();
+		expect(stripSlot(0, true)).toBeNull();
+	});
+
+	it('counts the Wikipedia card as the first result', () => {
+		expect(stripSlot(3, false)).toBe(3);
+		expect(stripSlot(3, true)).toBe(2);
+		expect(stripSlot(1, true)).toBe(0);
 	});
 });
 

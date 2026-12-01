@@ -31,6 +31,7 @@
 	<meta property="og:image:type" content="image/png" />
 	
 	
+	<meta name="description" content="Search the web on your terms. Mwmbl is an independent, open-source, non-profit search engine built for everyone. No ads, no tracking.">
 	<meta property="og:description" content="Search the web on your terms. Mwmbl is an independent, open-source, non-profit search engine built for everyone. No ads, no tracking.">
 	<meta property="og:determiner" content="the" />
 

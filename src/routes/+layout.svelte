@@ -21,11 +21,15 @@
 	<meta property="og:site_name" content="Mwmbl Search Engine" />
 	<meta property="og:type" content="website" />
 
+	<meta property="og:url" content="https://mwmbl.org" />
+
 	<meta property="og:image" content="https://mwmbl.org/logo.png" />
 	<meta property="og:image:width" content="512" />
 	<meta property="og:image:height" content="512" />
 	<meta property="og:image:type" content="image/png" />
-	<meta property="og:description"
+	
+	<meta property="og:locale" content="en_UK" />
+	<meta property="description"
 		content='Mwmbl (pronounced "mumble") is an independent, open-source, non-profit search engine.'
 	/>
 	<meta property="og:determiner" content="the" />

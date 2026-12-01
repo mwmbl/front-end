@@ -17,12 +17,12 @@
 
 <svelte:head>
 	<title>Mwmbl</title>
-	<meta property="og:title" content="The truly open source search engine" />
+	<meta property="og:title" content="The truly open-source search engine" />
 	<meta property="og:site_name" content="Mwmbl Search Engine" />
 	<meta property="og:type" content="website" />
 	<meta
 		property="og:description"
-		content={'Mwmbl (pronounced "mumble") is a search engine that\'s completely independent, open source, and non-profit.'}
+		content={'Mwmbl (pronounced "mumble") is an independent, open-source, non-profit search engine.'}
 	/>
 	<meta property="og:determiner" content="the" />
 </svelte:head>

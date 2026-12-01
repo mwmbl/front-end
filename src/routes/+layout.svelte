@@ -22,17 +22,22 @@
 	<meta property="og:type" content="website" />
 
 	<meta property="og:url" content="https://mwmbl.org" />
-
+	<link rel="canonical" href="https://mwmbl.org" />
+	<meta property="og:locale" content="en_UK" />
+	
 	<meta property="og:image" content="https://mwmbl.org/logo.png" />
-	<meta property="og:image:width" content="512" />
-	<meta property="og:image:height" content="512" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
 	<meta property="og:image:type" content="image/png" />
 	
-	<meta property="og:locale" content="en_UK" />
-	<meta property="description"
-		content='Mwmbl (pronounced "mumble") is an independent, open-source, non-profit search engine.'
-	/>
+	
+	<meta property="og:description" content="Search the web on your terms. Mwmbl is an independent, open-source, non-profit search engine built for everyone. No ads, no tracking.">
 	<meta property="og:determiner" content="the" />
+
+	<!-- Twitter-specific -->
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="Mwmbl – Independent Web Search">
+	<meta name="twitter:description" content="An open-source, non-profit search engine. No ads, no tracking, no profit.">
 </svelte:head>
 
 <ModeWatcher />

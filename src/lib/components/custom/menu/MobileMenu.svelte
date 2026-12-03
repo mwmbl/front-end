@@ -51,10 +51,10 @@
 				<span> Become a member to help Mwmbl grow </span>
 				<Button
 					href="/membership"
-					class="max-w-min px-6 min-[400px]:justify-self-end"
+					class="max-w-min min-[400px]:justify-self-end"
 					variant="secondary"
 				>
-					<RiPlantLine class="mr-2 min-h-5 min-w-5 text-black dark:text-white" /> Membership
+					<RiPlantLine class="min-h-5 min-w-5 text-black dark:text-white" /> Membership
 				</Button>
 			</div>
 			<hr class="my-2" />

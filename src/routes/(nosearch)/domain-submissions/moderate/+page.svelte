@@ -529,7 +529,7 @@
 			<Button
 				bind:ref={trayButton}
 				variant="secondary"
-				class="h-9 gap-2 px-4 text-sm"
+				size="sm"
 				aria-expanded={trayOpen}
 				onclick={() => (trayOpen = !trayOpen)}
 			>
@@ -683,16 +683,12 @@
 										{/if}
 									</span>
 								</div>
-								<button
-									type="button"
+								<Button
 									disabled={!suggested?.enabled}
 									onclick={takeSuggestion}
-									class="flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl text-lg font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60
-										{suggested?.enabled
-										? suggested.approve
-											? 'bg-brand-gradient text-black hover:opacity-90'
-											: 'bg-secondary text-secondary-foreground shadow-[inset_0_0_0_1px] shadow-black/15 hover:opacity-90 dark:shadow-white/15'
-										: 'bg-secondary/60 text-unemphasized-1'}"
+									variant={suggested?.enabled && suggested.approve ? 'gradient' : 'secondary'}
+									size="lg"
+									class="w-full"
 								>
 									{#if suggested?.enabled}
 										{#if suggested.approve}
@@ -705,7 +701,7 @@
 									{#if suggested?.enabled}
 										<Kbd class="ml-2 bg-black/10 text-inherit dark:bg-white/20">⏎</Kbd>
 									{/if}
-								</button>
+								</Button>
 							</div>
 						</div>
 

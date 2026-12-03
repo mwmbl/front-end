@@ -1,5 +1,6 @@
 <script lang="ts">
 	import * as Card from '$lib/components/ui/card';
+	import { Button } from '$lib/components/ui/button';
 	import RiCalculatorLine from '~icons/ri/calculator-line';
 	import RiFileCopyLine from '~icons/ri/file-copy-line';
 	import RiCheckLine from '~icons/ri/check-line';
@@ -37,17 +38,18 @@
 				{widget.result}
 			</output>
 		</div>
-		<button
-			type="button"
+		<Button
+			variant="outline"
+			size="icon"
 			onclick={copy}
 			aria-label={copied ? 'Copied' : 'Copy result'}
-			class="bg-secondary/50 text-unemphasized-2 hover:bg-secondary flex h-11 w-11 flex-none items-center justify-center rounded-lg border"
+			class="text-unemphasized-2 flex-none"
 		>
 			{#if copied}
 				<RiCheckLine class="h-5 w-5" aria-hidden="true" />
 			{:else}
 				<RiFileCopyLine class="h-5 w-5" aria-hidden="true" />
 			{/if}
-		</button>
+		</Button>
 	</div>
 </Card.Root>

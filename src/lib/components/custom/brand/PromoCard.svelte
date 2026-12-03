@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { buttonVariants } from '@/components/ui/button';
+	import { cn } from '$lib/utils';
 
 	// A whole-box call to action: a link when given href, otherwise a button.
 	let {
@@ -49,7 +51,10 @@
 		<span class="text-foreground/80 block leading-relaxed">{@render children()}</span>
 		<!-- Styled like a Button; a real one can't nest inside the box's link or button. -->
 		<span
-			class="try-it text-primary-foreground mt-4 inline-flex h-10 items-center gap-2 rounded-md px-4 text-sm font-medium transition-colors duration-300 group-hover:text-black group-focus-visible:text-black"
+			class={cn(
+				buttonVariants(),
+				'try-it mt-4 group-hover:text-black group-focus-visible:text-black'
+			)}
 		>
 			{@render icon?.()}
 			{action}
@@ -64,8 +69,7 @@
 	   layer overshoots by a few px (no-repeat, so nothing wraps back in) to avoid a rounding sliver. */
 	.try-it {
 		background-image:
-			linear-gradient(to right, transparent 50%, var(--primary) 50%),
-			linear-gradient(130deg, hsl(48, 100%, 61%), hsl(283, 100%, 77%), hsl(206, 100%, 73%));
+			linear-gradient(to right, transparent 50%, var(--primary) 50%), var(--brand-gradient);
 		background-size:
 			200% 100%,
 			100% 100%;

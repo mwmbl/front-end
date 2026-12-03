@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { describeMonths, wholeMonthsBetween } from '$lib/member-duration';
+	import { onThemeChange, themeColor } from '$lib/chart-theme';
+	import PageContainer from '@/components/custom/layout/PageContainer.svelte';
+	import PageHeader from '@/components/custom/layout/PageHeader.svelte';
 
 	export let data;
 
@@ -17,9 +20,8 @@
 		// The import is async, so the component may be gone before it resolves.
 		if (destroyed || !canvas) return;
 
-		const isDark = document.documentElement.classList.contains('dark');
-		const textColor = isDark ? '#e5e7eb' : '#374151';
-		const gridColor = isDark ? '#374151' : '#e5e7eb';
+		const textColor = themeColor('--unemphasized-2');
+		const gridColor = themeColor('--border');
 
 		chart?.destroy();
 		chart = new Chart(canvas, {
@@ -30,7 +32,7 @@
 					{
 						label: 'Results indexed',
 						data: data.chartData.indexed,
-						backgroundColor: isDark ? 'rgba(37, 99, 235, 0.9)' : 'rgba(59, 130, 246, 0.9)',
+						backgroundColor: themeColor('--chart-1', 0.9),
 						borderRadius: 2
 					}
 				]
@@ -67,9 +69,7 @@
 
 	onMount(() => {
 		drawChart();
-		const observer = new MutationObserver(drawChart);
-		observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-		return () => observer.disconnect();
+		return onThemeChange(drawChart);
 	});
 
 	onDestroy(() => {
@@ -78,22 +78,18 @@
 	});
 </script>
 
-<div class="min-h-screen">
-	<header class="shadow-md">
-		<div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-			<h1 class="text-3xl font-bold">{data.username}'s stats</h1>
-		</div>
-	</header>
+<PageContainer>
+	<PageHeader eyebrow="Your account" title="{data.username}'s stats" />
 
-	<main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+	<div>
 		<div
 			class="grid gap-6 sm:grid-cols-2 {data.supporterMonths ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}"
 		>
-			<div class="bg-card rounded-lg p-6 shadow">
-				<h2 class="mb-2 text-lg font-medium text-gray-500 dark:text-gray-400">Signed Up</h2>
+			<div class="bg-card rounded-2xl border p-6">
+				<h2 class="text-unemphasized-2 mb-2 text-lg font-medium">Signed Up</h2>
 				{#if joined}
 					<p class="text-3xl font-bold">{signedUpAgo}</p>
-					<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+					<p class="text-unemphasized-2 mt-1 text-sm">
 						ago, in {joined.getUTCFullYear()}
 					</p>
 				{:else}
@@ -101,60 +97,56 @@
 				{/if}
 			</div>
 			{#if data.supporterMonths}
-				<div class="bg-card rounded-lg p-6 shadow">
-					<h2 class="mb-2 text-lg font-medium text-gray-500 dark:text-gray-400">
-						Paying Supporter
-					</h2>
+				<div class="bg-card rounded-2xl border p-6">
+					<h2 class="text-unemphasized-2 mb-2 text-lg font-medium">Paying Supporter</h2>
 					<p class="text-3xl font-bold">{describeMonths(data.supporterMonths)}</p>
-					<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+					<p class="text-unemphasized-2 mt-1 text-sm">
 						At any tier, adding up every spell you've supported Mwmbl
 					</p>
 				</div>
 			{/if}
-			<div class="bg-card rounded-lg p-6 shadow">
-				<h2 class="mb-2 text-lg font-medium text-gray-500 dark:text-gray-400">
-					Total Results Indexed
-				</h2>
+			<div class="bg-card rounded-2xl border p-6">
+				<h2 class="text-unemphasized-2 mb-2 text-lg font-medium">Total Results Indexed</h2>
 				<p class="text-3xl font-bold">{data.totalIndexed.toLocaleString()}</p>
 			</div>
-			<div class="bg-card rounded-lg p-6 shadow">
-				<h2 class="mb-2 text-lg font-medium text-gray-500 dark:text-gray-400">Indexed Today</h2>
+			<div class="bg-card rounded-2xl border p-6">
+				<h2 class="text-unemphasized-2 mb-2 text-lg font-medium">Indexed Today</h2>
 				<p class="text-3xl font-bold">{data.myIndexedToday.toLocaleString()}</p>
 			</div>
 		</div>
 
 		<div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-			<div class="bg-brand-gradient rounded-lg p-[3px] shadow">
-				<div class="bg-card h-full rounded-[5px] p-6">
-					<h2 class="mb-2 text-lg font-medium text-gray-500 dark:text-gray-400">Seed Searches</h2>
+			<div class="bg-brand-gradient rounded-2xl p-[3px]">
+				<div class="bg-card h-full rounded-[13px] p-6">
+					<h2 class="text-unemphasized-2 mb-2 text-lg font-medium">Seed Searches</h2>
 					<p class="text-3xl font-bold">{data.seedSearches.toLocaleString()}</p>
-					<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+					<p class="text-unemphasized-2 mt-1 text-sm">
 						Searches you made with <a href="/seed-search" class="underline">Seed Search</a> on, all time
 					</p>
 				</div>
 			</div>
-			<div class="bg-brand-gradient rounded-lg p-[3px] shadow">
-				<div class="bg-card h-full rounded-[5px] p-6">
-					<h2 class="mb-2 text-lg font-medium text-gray-500 dark:text-gray-400">Seed Pages</h2>
+			<div class="bg-brand-gradient rounded-2xl p-[3px]">
+				<div class="bg-card h-full rounded-[13px] p-6">
+					<h2 class="text-unemphasized-2 mb-2 text-lg font-medium">Seed Pages</h2>
 					<p class="text-3xl font-bold">{data.seedCrawlPagesIndexed.toLocaleString()}</p>
-					<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+					<p class="text-unemphasized-2 mt-1 text-sm">
 						New pages your Seed Searches added to the Mwmbl index, all time
 					</p>
 				</div>
 			</div>
-			<div class="bg-brand-gradient rounded-lg p-[3px] shadow">
-				<div class="bg-card h-full rounded-[5px] p-6">
-					<h2 class="mb-2 text-lg font-medium text-gray-500 dark:text-gray-400">New Sites Found</h2>
+			<div class="bg-brand-gradient rounded-2xl p-[3px]">
+				<div class="bg-card h-full rounded-[13px] p-6">
+					<h2 class="text-unemphasized-2 mb-2 text-lg font-medium">New Sites Found</h2>
 					<p class="text-3xl font-bold">{data.seedSitesDiscovered.toLocaleString()}</p>
-					<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+					<p class="text-unemphasized-2 mt-1 text-sm">
 						Sites your Seed Searches were the first to bring to Mwmbl, all time
 					</p>
 				</div>
 			</div>
 		</div>
 
-		<div class="bg-card mt-8 rounded-lg p-6 shadow">
-			<h2 class="mb-4 text-lg font-medium text-gray-500 dark:text-gray-400">
+		<div class="bg-card mt-8 rounded-2xl border p-6">
+			<h2 class="text-unemphasized-2 mb-4 text-lg font-medium">
 				Results Indexed Per Day (Last 30 Days)
 			</h2>
 			<div class="h-64 w-full" role="img" aria-label="Bar chart of results indexed per day">
@@ -178,5 +170,5 @@
 				</tbody>
 			</table>
 		</div>
-	</main>
-</div>
+	</div>
+</PageContainer>

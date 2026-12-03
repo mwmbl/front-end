@@ -68,9 +68,7 @@
 			class="flex w-full flex-col gap-4 sm:grid sm:w-fit sm:grid-cols-[16rem_1fr_1fr] sm:gap-2 sm:pr-16"
 		>
 			{#each items as item}
-				<li
-					class="flex flex-col gap-2 border-b pb-4 sm:contents sm:gap-0 sm:border-none sm:pb-0"
-				>
+				<li class="flex flex-col gap-2 border-b pb-4 sm:contents sm:gap-0 sm:border-none sm:pb-0">
 					<div class="grid grid-cols-[7rem_1fr] gap-x-2">
 						<div
 							class={`col-span-2 flex flex-col justify-center rounded-2xl p-2 px-4 text-black ${item.status == 'APPROVED' ? ' bg-green-300' : item.status == 'REJECTED' ? ' col-span-1! bg-red-300' : ' bg-gray-300'}`}
@@ -106,11 +104,7 @@
 		<h2 class="-mx-2 text-3xl">Domain submissions</h2>
 		<div class="flex-1"></div>
 		{#if data.moderatorPending !== null}
-			<Button
-				href="/domain-submissions/moderate"
-				variant="secondary"
-				class="h-9 gap-2 px-4 text-sm"
-			>
+			<Button href="/domain-submissions/moderate" variant="secondary" size="sm">
 				<RiShieldUserLine class="size-4" />
 				Moderate submissions — {data.moderatorPending} pending
 			</Button>
@@ -202,9 +196,7 @@
 	{@render submissions(data.submissions.items)}
 	<div class="flex flex-row items-center justify-center gap-4 p-4">
 		<Button
-			href={data.page === 0
-				? undefined
-				: `?page=${data.page - 1}&status=${filter.status}`}
+			href={data.page === 0 ? undefined : `?page=${data.page - 1}&status=${filter.status}`}
 			variant="ghost"
 			class={data.page === 0 ? 'cursor-not-allowed opacity-75' : ''}
 			disabled={data.page === 0}

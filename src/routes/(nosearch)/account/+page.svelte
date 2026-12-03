@@ -115,7 +115,7 @@
 							Keep me logged in (untick on a shared computer)
 						</Label>
 					</div>
-					<Button class="max-w-32" type="submit">Log in</Button>
+					<Button class="self-start" type="submit">Log in</Button>
 				</form>
 			</Tabs.Content>
 			<Tabs.Content value="Register">
@@ -151,7 +151,7 @@
 							Mwmbl (surveys, interviews, donations).
 						</Label>
 					</div>
-					<Button class="max-w-32" type="submit">Register</Button>
+					<Button class="self-start" type="submit">Register</Button>
 				</form>
 			</Tabs.Content>
 		</Tabs.Root>
@@ -230,12 +230,12 @@
 		{/if}
 
 		<form method="post" action="?/logout">
-			<Button class="max-w-32" type="submit">Log out</Button>
+			<Button class="self-start" type="submit">Log out</Button>
 		</form>
 		<AlertDialog.Root>
 			<AlertDialog.Trigger>
 				{#snippet child({ props })}
-					<Button {...props} class="max-w-32" type="submit" variant="destructive">
+					<Button {...props} class="self-start" type="submit" variant="destructive">
 						Delete account
 					</Button>
 				{/snippet}
@@ -341,7 +341,7 @@
 			<AlertDialog.Root bind:open={createKeyDialogOpen}>
 				<AlertDialog.Trigger>
 					{#snippet child({ props })}
-						<Button {...props} class="mt-4 max-w-48">Create API key</Button>
+						<Button {...props} class="mt-4 self-start">Create API key</Button>
 					{/snippet}
 				</AlertDialog.Trigger>
 				<AlertDialog.Content>
@@ -372,7 +372,8 @@
 				</AlertDialog.Content>
 			</AlertDialog.Root>
 		{:else}
-			<Button class="mt-4 max-w-48" onclick={() => openTosForKeyCreation()}>Create API key</Button>
+			<Button class="mt-4 self-start" onclick={() => openTosForKeyCreation()}>Create API key</Button
+			>
 		{/if}
 
 		<hr class="my-4" />
@@ -412,7 +413,7 @@
 				value={form?.username ?? data.username}
 				autocomplete="username"
 			/>
-			<Button class="max-w-48" type="submit">Change username</Button>
+			<Button class="self-start" type="submit">Change username</Button>
 		</form>
 		<form method="post" action="?/changeEmail" class="mt-4 flex flex-col gap-2">
 			<!-- Lets password managers match the saved login; the action ignores it. -->
@@ -454,7 +455,7 @@
 					you confirm it.
 				{/if}
 			</p>
-			<Button class="max-w-48" type="submit">Change email</Button>
+			<Button class="self-start" type="submit">Change email</Button>
 		</form>
 
 		<hr class="my-4" />
@@ -474,7 +475,7 @@
 					Mwmbl (surveys, interviews, donations).
 				</Label>
 			</div>
-			<Button class="my-2 max-w-40" type="submit">Save preference</Button>
+			<Button class="my-2 self-start" type="submit">Save preference</Button>
 		</form>
 	{/if}
 </main>

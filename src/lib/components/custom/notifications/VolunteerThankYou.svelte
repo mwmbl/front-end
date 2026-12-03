@@ -119,7 +119,7 @@
 					<span>{tier.name} member</span>
 				</div>
 				<Dialog.Title
-					class="font-display text-3xl leading-tight font-black tracking-tight text-[#1f6e3a] md:text-5xl dark:text-[#7fd49a]"
+					class="text-3xl leading-tight font-black tracking-tight text-[#1f6e3a] md:text-5xl dark:text-[#7fd49a]"
 				>
 					Thank you for supporting Mwmbl!
 				</Dialog.Title>

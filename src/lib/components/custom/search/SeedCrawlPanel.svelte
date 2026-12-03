@@ -190,9 +190,7 @@
 			>
 				<RiSeedlingLine class="size-5" />
 			</span>
-			<h2 id="seed-crawl-heading" class="font-display flex-1 text-xl font-extrabold">
-				Grow the index
-			</h2>
+			<h2 id="seed-crawl-heading" class="flex-1 text-xl font-extrabold">Grow the index</h2>
 			<span class={['rounded-full px-2.5 py-0.5 text-xs font-bold', badge.class]}>{badge.text}</span
 			>
 		</div>
@@ -403,7 +401,7 @@
 			{#if domains.length > 0}
 				<div class="flex flex-col gap-1">
 					<div class="flex flex-row flex-wrap items-baseline justify-between gap-x-3">
-						<h3 class="font-display font-extrabold">
+						<h3 class="font-extrabold">
 							{crawl.status === 'crawling' ? 'Sites in this crawl' : 'All sites'}
 						</h3>
 						<span class="text-muted-foreground text-sm"
@@ -495,7 +493,7 @@
 			{#if crawl.pages_indexed > 0}
 				{#if showingPages}
 					<div class="flex flex-col gap-2.5">
-						<h3 class="font-display font-extrabold">Pages added</h3>
+						<h3 class="font-extrabold">Pages added</h3>
 						<ul class="flex flex-col gap-2.5">
 							{#each crawl.pages as page (page.url)}
 								<li class="flex min-w-0 flex-col">

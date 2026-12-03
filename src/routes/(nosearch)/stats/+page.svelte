@@ -1,7 +1,15 @@
 <script lang="ts">
 	import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+	import * as Card from '@/components/ui/card';
+	import { Button } from '@/components/ui/button';
+	import PageContainer from '@/components/custom/layout/PageContainer.svelte';
+	import PageHeader from '@/components/custom/layout/PageHeader.svelte';
+	import PageSection from '@/components/custom/layout/PageSection.svelte';
+	import StatGrid from '@/components/custom/layout/StatGrid.svelte';
+	import Stat from '@/components/custom/layout/Stat.svelte';
+	import { onThemeChange, themeColor } from '$lib/chart-theme';
 	import type { PageData } from './$types';
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
 	import type { Chart, TooltipItem } from 'chart.js';
 
@@ -14,6 +22,26 @@
 		if (num == null) return '0';
 		return num.toString().replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ',');
 	}
+
+	function dailyAverage(total: number): string {
+		const days = data.chartData.labels.length;
+		return days > 0 ? formatNumber(Math.round(total / days)) : '0';
+	}
+
+	const metricNotes = [
+		['Active Crawlers', 'Unique crawler users who submitted results on each day.'],
+		['Results Indexed', 'Number of search results added to the index each day.'],
+		['Users Registered', 'New user accounts registered each week (weeks start on Monday).'],
+		['Top Contributors', 'All-time leaderboard of crawlers by total results submitted.'],
+		['Dataset Queries', 'Autocomplete queries collected from the Firefox extension.'],
+		['Dataset Results', 'Search results returned for dataset queries.'],
+		['Index Growth', 'Pages, domains, and index entries in the search index over time.'],
+		[
+			'Seed Searches',
+			"Searches made with Seed Search on, and the new pages and sites they brought in. Shown as all-time totals; we don't keep these per day."
+		],
+		['Timezone', 'All dates are in UTC.']
+	] as const;
 
 	function formatDate(dateStr: string) {
 		const date = new Date(dateStr);
@@ -43,32 +71,44 @@
 	// The index is re-measured about weekly, so each point is one scan. Each metric gets its own
 	// chart with a y-axis fitted to its range: on a shared axis the weekly change is invisible.
 	const indexGrowthMetrics = [
-		{ title: 'Pages in Index', values: 'urls', change: 'urlsChange', color: '139, 92, 246' },
-		{
-			title: 'Domains in Index',
-			values: 'domains',
-			change: 'domainsChange',
-			color: '236, 72, 153'
-		},
-		{ title: 'Index Entries', values: 'results', change: 'resultsChange', color: '249, 115, 22' }
+		{ title: 'Pages in Index', values: 'urls', change: 'urlsChange', color: '--chart-1' },
+		{ title: 'Domains in Index', values: 'domains', change: 'domainsChange', color: '--chart-3' },
+		{ title: 'Index Entries', values: 'results', change: 'resultsChange', color: '--chart-5' }
 	] as const;
 	let registeredWeeklyCanvas: HTMLCanvasElement;
 
 	let chartError: string | null = $state(null);
+	let destroyed = false;
 
+	// Chart.js takes its colours as options, so a theme change means rebuilding the charts.
 	async function initCharts() {
 		if (!browser) return;
 
 		try {
 			const ChartModule = await import('chart.js/auto');
 			const Chart = ChartModule.default;
+			// The import is async, so the page may be gone before it resolves.
+			if (destroyed) return;
+			destroyCharts();
 
-			// Use CSS variables for theme-aware colors
-			const isDark = document.documentElement.classList.contains('dark');
-			const textColor = isDark ? '#e5e7eb' : '#374151';
-			const gridColor = isDark ? '#374151' : '#e5e7eb';
+			const textColor = themeColor('--unemphasized-2');
+			const gridColor = themeColor('--border');
+			// A line in a theme chart colour, filled faintly underneath.
+			const line = (token: string) => ({
+				borderColor: themeColor(token),
+				backgroundColor: themeColor(token, 0.12),
+				borderWidth: 2,
+				fill: true,
+				tension: 0.3
+			});
+			const bar = (token: string) => ({
+				backgroundColor: themeColor(token, 0.8),
+				borderColor: themeColor(token),
+				borderWidth: 1
+			});
 
 			Chart.defaults.font.size = 12;
+			Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
 			Chart.defaults.color = textColor;
 
 			const commonOptions = {
@@ -86,7 +126,7 @@
 					title: {
 						display: true,
 						font: { size: 14, weight: 'bold' as const },
-						color: textColor
+						color: themeColor('--foreground')
 					}
 				},
 				scales: {
@@ -125,11 +165,7 @@
 							{
 								label: 'Results Indexed',
 								data: data.chartData.resultsIndexed,
-								borderColor: 'rgb(16, 185, 129)',
-								backgroundColor: 'rgba(16, 185, 129, 0.1)',
-								borderWidth: 2,
-								fill: true,
-								tension: 0.3
+								...line('--chart-2')
 							}
 						]
 					},
@@ -153,11 +189,7 @@
 							{
 								label: 'Active Crawlers',
 								data: data.chartData.usersCrawled,
-								borderColor: 'rgb(59, 130, 246)',
-								backgroundColor: 'rgba(59, 130, 246, 0.1)',
-								borderWidth: 2,
-								fill: true,
-								tension: 0.3
+								...line('--chart-1')
 							}
 						]
 					},
@@ -181,9 +213,7 @@
 							{
 								label: 'Users Registered',
 								data: data.registeredWeekly.data,
-								backgroundColor: 'rgba(99, 102, 241, 0.8)',
-								borderColor: 'rgb(99, 102, 241)',
-								borderWidth: 1
+								...bar('--chart-3')
 							}
 						]
 					},
@@ -225,9 +255,7 @@
 							{
 								label: 'Top Contributors',
 								data: data.topUsers.data,
-								backgroundColor: 'rgba(139, 92, 246, 0.8)',
-								borderColor: 'rgb(139, 92, 246)',
-								borderWidth: 1
+								...bar('--chart-4')
 							}
 						]
 					},
@@ -266,11 +294,7 @@
 							{
 								label: 'Dataset Queries',
 								data: data.chartData.datasetQueries,
-								borderColor: 'rgb(234, 179, 8)',
-								backgroundColor: 'rgba(234, 179, 8, 0.1)',
-								borderWidth: 2,
-								fill: true,
-								tension: 0.3
+								...line('--chart-5')
 							}
 						]
 					},
@@ -294,11 +318,7 @@
 							{
 								label: 'Dataset Results',
 								data: data.chartData.datasetResults,
-								borderColor: 'rgb(20, 184, 166)',
-								backgroundColor: 'rgba(20, 184, 166, 0.1)',
-								borderWidth: 2,
-								fill: true,
-								tension: 0.3
+								...line('--chart-2')
 							}
 						]
 					},
@@ -327,7 +347,7 @@
 								label: 'Change since previous scan',
 								data: indexHistory[metric.change],
 								yAxisID: 'change',
-								backgroundColor: `rgba(${metric.color}, 0.35)`,
+								backgroundColor: themeColor(metric.color, 0.35),
 								order: 2
 							},
 							{
@@ -335,8 +355,8 @@
 								label: metric.title,
 								data: indexHistory[metric.values],
 								yAxisID: 'total',
-								borderColor: `rgb(${metric.color})`,
-								backgroundColor: `rgba(${metric.color}, 0.1)`,
+								borderColor: themeColor(metric.color),
+								backgroundColor: themeColor(metric.color, 0.12),
 								borderWidth: 2,
 								pointRadius: 4,
 								tension: 0.2,
@@ -404,16 +424,19 @@
 		].forEach((chart) => {
 			if (chart) chart.destroy();
 		});
+		resultsIndexedChart = usersCrawledChart = registeredWeeklyChart = null;
+		topUsersChart = datasetQueriesChart = datasetResultsChart = null;
+		indexGrowthCharts = [];
 	}
 
 	onMount(() => {
-		if (browser) {
-			initCharts();
-		}
-	});
-
-	onDestroy(() => {
-		destroyCharts();
+		initCharts();
+		const stopWatching = onThemeChange(initCharts);
+		return () => {
+			destroyed = true;
+			stopWatching();
+			destroyCharts();
+		};
 	});
 </script>
 
@@ -421,404 +444,249 @@
 	<title>Statistics - Mwmbl</title>
 </svelte:head>
 
-<main class="flex w-full max-w-5xl flex-col gap-6 self-center px-6 py-8">
-	<h1 class="mb-2 text-3xl font-bold">Statistics</h1>
-	<p class="mb-6 text-gray-600 dark:text-gray-400">
-		Comprehensive statistics about the Mwmbl search engine, crawler network, and index.
-	</p>
+<PageContainer>
+	<PageHeader eyebrow="Open data" title="Statistics">
+		How the Mwmbl search index, the volunteer crawler network and the search dataset are growing.
+		All dates are in UTC.
+	</PageHeader>
 
 	<!-- The index, usable pages first: a page is stored once for every term it is indexed under, so the entries count is much larger than the number of pages -->
-	<div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-		<div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-			<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Pages in Index</h3>
-			<p class="text-foreground mt-1 text-3xl font-bold">{formatNumber(data.latest.urlsInIndex)}</p>
-			<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Unique, searchable pages</p>
-		</div>
-		<div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-			<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Domains in Index</h3>
-			<p class="text-foreground mt-1 text-3xl font-bold">
-				{formatNumber(data.latest.domainsInIndex)}
-			</p>
-			<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Unique domains</p>
-		</div>
-		<div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-			<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Index Entries</h3>
-			<p class="text-foreground mt-1 text-3xl font-bold">
-				{formatNumber(data.latest.resultsInIndex)}
-			</p>
-			<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-				Pages counted once per term they are indexed under
-			</p>
-		</div>
-	</div>
+	<PageSection id="index" title="The index">
+		<StatGrid class="lg:grid-cols-3">
+			<Stat label="Pages in Index" value={formatNumber(data.latest.urlsInIndex)}>
+				{#snippet note()}Unique, searchable pages{/snippet}
+			</Stat>
+			<Stat label="Domains in Index" value={formatNumber(data.latest.domainsInIndex)}>
+				{#snippet note()}Unique domains{/snippet}
+			</Stat>
+			<Stat label="Index Entries" value={formatNumber(data.latest.resultsInIndex)}>
+				{#snippet note()}Pages counted once per term they are indexed under{/snippet}
+			</Stat>
+		</StatGrid>
+	</PageSection>
 
-	<!-- Seed Search, all time -->
-	<div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-		<div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-			<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Seed Searches</h3>
-			<p class="text-foreground mt-1 text-3xl font-bold">{formatNumber(data.seed.searches)}</p>
-			<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-				Searches made with <a href="/seed-search" class="underline">Seed Search</a> on, all time
-			</p>
-		</div>
-		<div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-			<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Seed Pages</h3>
-			<p class="text-foreground mt-1 text-3xl font-bold">{formatNumber(data.seed.pagesIndexed)}</p>
-			<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-				New pages Seed Searches added to the index, all time
-			</p>
-		</div>
-		<div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-			<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">New Sites Found</h3>
-			<p class="text-foreground mt-1 text-3xl font-bold">
-				{formatNumber(data.seed.sitesDiscovered)}
-			</p>
-			<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-				Sites Seed Searches were the first to bring to Mwmbl
-			</p>
-		</div>
-	</div>
+	<PageSection id="seed" title="Seed Search">
+		{#snippet description()}All-time totals; we don't keep these per day.{/snippet}
+		<StatGrid class="lg:grid-cols-3">
+			<Stat label="Seed Searches" value={formatNumber(data.seed.searches)}>
+				{#snippet note()}
+					Searches made with <a
+						href="/seed-search"
+						class="text-foreground font-semibold underline underline-offset-4">Seed Search</a
+					> on
+				{/snippet}
+			</Stat>
+			<Stat label="Seed Pages" value={formatNumber(data.seed.pagesIndexed)}>
+				{#snippet note()}New pages Seed Searches added to the index{/snippet}
+			</Stat>
+			<Stat label="New Sites Found" value={formatNumber(data.seed.sitesDiscovered)}>
+				{#snippet note()}Sites Seed Searches were the first to bring to Mwmbl{/snippet}
+			</Stat>
+		</StatGrid>
+	</PageSection>
 
-	<!-- Crawler and dataset activity -->
-	<div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-		<div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-			<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Active Crawlers (30d)</h3>
-			<p class="text-foreground mt-1 text-3xl font-bold">
-				{formatNumber(data.totals.usersCrawled)}
-			</p>
-			<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-				Today: {formatNumber(data.latest.usersCrawled)}
-			</p>
-		</div>
-		<div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-			<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Results Indexed (30d)</h3>
-			<p class="text-foreground mt-1 text-3xl font-bold">
-				{formatNumber(data.totals.resultsIndexed)}
-			</p>
-			<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-				Today: {formatNumber(data.latest.resultsIndexed)}
-			</p>
-		</div>
-		<div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-			<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Dataset Queries (30d)</h3>
-			<p class="text-foreground mt-1 text-3xl font-bold">
-				{formatNumber(data.totals.datasetQueries)}
-			</p>
-			<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-				Today: {formatNumber(data.latest.datasetQueries)}
-			</p>
-		</div>
-		<div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-			<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Dataset Results (30d)</h3>
-			<p class="text-foreground mt-1 text-3xl font-bold">
-				{formatNumber(data.totals.datasetResults)}
-			</p>
-			<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-				Today: {formatNumber(data.latest.datasetResults)}
-			</p>
-		</div>
-	</div>
+	<PageSection id="activity" title="Last 30 days">
+		<StatGrid class="lg:grid-cols-4">
+			<Stat label="Active Crawlers" value={formatNumber(data.totals.usersCrawled)}>
+				{#snippet note()}Today: {formatNumber(data.latest.usersCrawled)}{/snippet}
+			</Stat>
+			<Stat label="Results Indexed" value={formatNumber(data.totals.resultsIndexed)}>
+				{#snippet note()}Today: {formatNumber(data.latest.resultsIndexed)}{/snippet}
+			</Stat>
+			<Stat label="Dataset Queries" value={formatNumber(data.totals.datasetQueries)}>
+				{#snippet note()}Today: {formatNumber(data.latest.datasetQueries)}{/snippet}
+			</Stat>
+			<Stat label="Dataset Results" value={formatNumber(data.totals.datasetResults)}>
+				{#snippet note()}Today: {formatNumber(data.latest.datasetResults)}{/snippet}
+			</Stat>
+		</StatGrid>
+	</PageSection>
 
-	<!-- Tabs for different sections -->
-	<Tabs bind:value={activeTab} class="w-full">
-		<TabsList class="grid w-full grid-cols-3">
+	<Tabs bind:value={activeTab} class="w-full gap-8">
+		<TabsList class="grid w-full grid-cols-3 sm:w-md">
 			<TabsTrigger value="charts">Charts</TabsTrigger>
 			<TabsTrigger value="overview">Overview</TabsTrigger>
 			<TabsTrigger value="leaderboard">Leaderboard</TabsTrigger>
 		</TabsList>
 
-		<!-- Charts Tab -->
-		<TabsContent value="charts" class="space-y-6">
+		<TabsContent value="charts" class="flex flex-col gap-10">
 			{#if chartError}
-				<div
-					class="rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-800 dark:bg-red-900/20"
-				>
-					<p class="text-red-700 dark:text-red-300">Chart error: {chartError}</p>
-				</div>
+				<Card.Root class="p-4 outline-red-100 outline-solid dark:outline-red-900">
+					Chart error: {chartError}
+				</Card.Root>
 			{/if}
 
-			<!-- Crawler Activity Charts -->
-			<div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-				<h2 class="mb-4 text-xl font-semibold">Crawler Activity (Last 30 Days)</h2>
-				<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-					<!-- Results Indexed Daily -->
-					<div>
-						<div class="h-80" style="position: relative; height: 320px; width: 100%;">
-							<canvas bind:this={resultsIndexedCanvas} class="h-full w-full"></canvas>
+			<PageSection id="crawler-activity" title="Crawler activity">
+				<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+					<Card.Root class="border p-4 sm:p-5">
+						<div class="relative h-80 w-full">
+							<canvas bind:this={resultsIndexedCanvas}></canvas>
 						</div>
-					</div>
-
-					<!-- Users Crawled Daily -->
-					<div>
-						<div class="h-80" style="position: relative; height: 320px; width: 100%;">
-							<canvas bind:this={usersCrawledCanvas} class="h-full w-full"></canvas>
+					</Card.Root>
+					<Card.Root class="border p-4 sm:p-5">
+						<div class="relative h-80 w-full">
+							<canvas bind:this={usersCrawledCanvas}></canvas>
 						</div>
-					</div>
-
-					<!-- Users Registered Weekly -->
-					<div class="lg:col-span-2">
-						<div class="h-80" style="position: relative; height: 320px; width: 100%;">
-							<canvas bind:this={registeredWeeklyCanvas} class="h-full w-full"></canvas>
+					</Card.Root>
+					<Card.Root class="border p-4 sm:p-5 lg:col-span-2">
+						<div class="relative h-80 w-full">
+							<canvas bind:this={registeredWeeklyCanvas}></canvas>
 						</div>
-					</div>
-
-					<!-- Top Users (Horizontal Bar) -->
-					<div class="lg:col-span-2">
-						<div class="h-96" style="position: relative; height: 384px; width: 100%;">
-							<canvas bind:this={topUsersCanvas} class="h-full w-full"></canvas>
+					</Card.Root>
+					<Card.Root class="border p-4 sm:p-5 lg:col-span-2">
+						<div class="relative h-96 w-full">
+							<canvas bind:this={topUsersCanvas}></canvas>
 						</div>
-					</div>
-
-					<!-- Dataset Queries Daily -->
-					<div>
-						<div class="h-80" style="position: relative; height: 320px; width: 100%;">
-							<canvas bind:this={datasetQueriesCanvas} class="h-full w-full"></canvas>
+					</Card.Root>
+					<Card.Root class="border p-4 sm:p-5">
+						<div class="relative h-80 w-full">
+							<canvas bind:this={datasetQueriesCanvas}></canvas>
 						</div>
-					</div>
-
-					<!-- Dataset Results Daily -->
-					<div>
-						<div class="h-80" style="position: relative; height: 320px; width: 100%;">
-							<canvas bind:this={datasetResultsCanvas} class="h-full w-full"></canvas>
+					</Card.Root>
+					<Card.Root class="border p-4 sm:p-5">
+						<div class="relative h-80 w-full">
+							<canvas bind:this={datasetResultsCanvas}></canvas>
 						</div>
-					</div>
+					</Card.Root>
 				</div>
-			</div>
+			</PageSection>
 
-			<!-- Index Growth Charts -->
-			<div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-				<h2 class="mb-1 text-xl font-semibold">Index Growth</h2>
-				<p class="mb-4 text-sm text-gray-500 dark:text-gray-400">
+			<PageSection id="index-growth" title="Index growth">
+				{#snippet description()}
 					The index is re-measured about once a week. Lines show the size at each scan and bars the
 					change since the previous one.
-				</p>
+				{/snippet}
 				{#if data.indexHistory.labels.length === 0}
-					<p class="py-8 text-center text-gray-500">No completed index scans yet.</p>
+					<Card.Root class="p-4">No completed index scans yet.</Card.Root>
 				{:else}
-					<div class="grid grid-cols-1 gap-6">
-						{#each indexGrowthMetrics.keys() as i}
-							<div style="position: relative; height: 320px; width: 100%;">
-								<canvas bind:this={indexGrowthCanvases[i]} class="h-full w-full"></canvas>
-							</div>
+					<div class="grid grid-cols-1 gap-4">
+						{#each indexGrowthMetrics.keys() as i (i)}
+							<Card.Root class="border p-4 sm:p-5">
+								<div class="relative h-80 w-full">
+									<canvas bind:this={indexGrowthCanvases[i]}></canvas>
+								</div>
+							</Card.Root>
 						{/each}
 					</div>
 				{/if}
-			</div>
+			</PageSection>
 		</TabsContent>
 
-		<!-- Overview Tab -->
-		<TabsContent value="overview" class="space-y-6">
-			<div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-				<h2 class="mb-4 text-xl font-semibold">Crawler Network (Last 30 Days)</h2>
-				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					<div>
-						<h3 class="font-medium text-gray-700 dark:text-gray-300">Total Active Crawlers</h3>
-						<p class="text-foreground text-2xl font-bold">
-							{formatNumber(data.totals.usersCrawled)}
-						</p>
-						<p class="text-sm text-gray-500 dark:text-gray-400">Unique crawlers in 30 days</p>
-					</div>
-					<div>
-						<h3 class="font-medium text-gray-700 dark:text-gray-300">Total Results Indexed</h3>
-						<p class="text-foreground text-2xl font-bold">
-							{formatNumber(data.totals.resultsIndexed)}
-						</p>
-						<p class="text-sm text-gray-500 dark:text-gray-400">Results submitted by crawlers</p>
-					</div>
-					<div>
-						<h3 class="font-medium text-gray-700 dark:text-gray-300">Avg Crawlers/Day</h3>
-						<p class="text-foreground text-2xl font-bold">
-							{data.chartData.labels.length > 0
-								? formatNumber(Math.round(data.totals.usersCrawled / data.chartData.labels.length))
-								: 0}
-						</p>
-						<p class="text-sm text-gray-500 dark:text-gray-400">Average daily active crawlers</p>
-					</div>
-					<div>
-						<h3 class="font-medium text-gray-700 dark:text-gray-300">Avg Results/Day</h3>
-						<p class="text-foreground text-2xl font-bold">
-							{data.chartData.labels.length > 0
-								? formatNumber(
-										Math.round(data.totals.resultsIndexed / data.chartData.labels.length)
-									)
-								: 0}
-						</p>
-						<p class="text-sm text-gray-500 dark:text-gray-400">Average daily results indexed</p>
-					</div>
-				</div>
-			</div>
+		<TabsContent value="overview" class="flex flex-col gap-10">
+			<PageSection id="crawler-network" title="Crawler network">
+				{#snippet description()}Over the last 30 days.{/snippet}
+				<StatGrid class="lg:grid-cols-4">
+					<Stat label="Total Active Crawlers" value={formatNumber(data.totals.usersCrawled)}>
+						{#snippet note()}Unique crawlers in 30 days{/snippet}
+					</Stat>
+					<Stat label="Total Results Indexed" value={formatNumber(data.totals.resultsIndexed)}>
+						{#snippet note()}Results submitted by crawlers{/snippet}
+					</Stat>
+					<Stat label="Avg Crawlers/Day" value={dailyAverage(data.totals.usersCrawled)}>
+						{#snippet note()}Average daily active crawlers{/snippet}
+					</Stat>
+					<Stat label="Avg Results/Day" value={dailyAverage(data.totals.resultsIndexed)}>
+						{#snippet note()}Average daily results indexed{/snippet}
+					</Stat>
+				</StatGrid>
+			</PageSection>
 
-			<div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-				<h2 class="mb-4 text-xl font-semibold">Dataset (Last 30 Days)</h2>
-				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					<div>
-						<h3 class="font-medium text-gray-700 dark:text-gray-300">Dataset Queries</h3>
-						<p class="text-foreground text-2xl font-bold">
-							{formatNumber(data.totals.datasetQueries)}
-						</p>
-						<p class="text-sm text-gray-500 dark:text-gray-400">Autocomplete queries collected</p>
-					</div>
-					<div>
-						<h3 class="font-medium text-gray-700 dark:text-gray-300">Dataset Results</h3>
-						<p class="text-foreground text-2xl font-bold">
-							{formatNumber(data.totals.datasetResults)}
-						</p>
-						<p class="text-sm text-gray-500 dark:text-gray-400">Search results from datasets</p>
-					</div>
-					<div>
-						<h3 class="font-medium text-gray-700 dark:text-gray-300">Success Rate</h3>
-						<p class="text-foreground text-2xl font-bold">
-							{data.totals.datasetQueries > 0
-								? ((data.totals.datasetResults / data.totals.datasetQueries) * 100).toFixed(1) + '%'
-								: '0%'}
-						</p>
-						<p class="text-sm text-gray-500 dark:text-gray-400">Dataset results / queries</p>
-					</div>
-				</div>
-			</div>
+			<PageSection id="dataset" title="Dataset">
+				{#snippet description()}Over the last 30 days.{/snippet}
+				<StatGrid class="lg:grid-cols-3">
+					<Stat label="Dataset Queries" value={formatNumber(data.totals.datasetQueries)}>
+						{#snippet note()}Autocomplete queries collected{/snippet}
+					</Stat>
+					<Stat label="Dataset Results" value={formatNumber(data.totals.datasetResults)}>
+						{#snippet note()}Search results from datasets{/snippet}
+					</Stat>
+					<Stat
+						label="Success Rate"
+						value={data.totals.datasetQueries > 0
+							? ((data.totals.datasetResults / data.totals.datasetQueries) * 100).toFixed(1) + '%'
+							: '0%'}
+					>
+						{#snippet note()}Dataset results / queries{/snippet}
+					</Stat>
+				</StatGrid>
+			</PageSection>
 
-			<!-- Metrics Explanations -->
-			<div class="rounded-lg bg-gray-50 p-6 dark:bg-gray-800">
-				<h2 class="mb-3 text-lg font-semibold">About These Metrics</h2>
-				<div class="grid grid-cols-1 gap-4 text-sm text-gray-600 sm:grid-cols-2 dark:text-gray-400">
-					<p>
-						<strong>Active Crawlers:</strong> Unique crawler users who submitted results on each day.
-					</p>
-					<p>
-						<strong>Results Indexed:</strong> Number of search results added to the index each day.
-					</p>
-					<p>
-						<strong>Users Registered:</strong> New user accounts registered each week (weeks start on
-						Monday).
-					</p>
-					<p>
-						<strong>Top Contributors:</strong> All-time leaderboard of crawlers by total results submitted.
-					</p>
-					<p>
-						<strong>Dataset Queries:</strong> Autocomplete queries collected from the Firefox extension.
-					</p>
-					<p><strong>Dataset Results:</strong> Search results returned for dataset queries.</p>
-					<p>
-						<strong>Index Growth:</strong> Pages, domains, and index entries in the search index over
-						time.
-					</p>
-					<p>
-						<strong>Seed Searches:</strong> Searches made with Seed Search on, and the new pages and
-						sites they brought in. Shown as all-time totals; we don't keep these per day.
-					</p>
-					<p><strong>Timezone:</strong> All dates are in UTC.</p>
-				</div>
-			</div>
-		</TabsContent>
-
-		<!-- Leaderboard Tab -->
-		<TabsContent value="leaderboard" class="space-y-6">
-			<div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-				<div class="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-					<h2 class="text-xl font-semibold">Top Contributors</h2>
-					<div class="flex space-x-4">
-						<button
-							class={!showAllLeaderboard
-								? 'text-foreground font-bold'
-								: 'text-muted-foreground hover:underline'}
-							onclick={() => (showAllLeaderboard = false)}
-						>
-							Yesterday
-						</button>
-						<button
-							class={showAllLeaderboard
-								? 'text-foreground font-bold'
-								: 'text-muted-foreground hover:underline'}
-							onclick={() => (showAllLeaderboard = true)}
-						>
-							All Time
-						</button>
-					</div>
-				</div>
-
-				{#if !showAllLeaderboard}
-					{#if data.yesterdayLeaderboard.length === 0}
-						<p class="py-8 text-center text-gray-500">No data available for yesterday.</p>
-					{:else}
-						<div class="overflow-x-auto">
-							<table class="min-w-full border-collapse border border-gray-300 dark:border-gray-600">
-								<thead>
-									<tr class="bg-gray-100 dark:bg-gray-700">
-										<th
-											class="border border-gray-300 px-4 py-2 text-left text-black dark:border-gray-600 dark:text-white"
-											>Rank</th
-										>
-										<th
-											class="border border-gray-300 px-4 py-2 text-left text-black dark:border-gray-600 dark:text-white"
-											>Username</th
-										>
-										<th
-											class="border border-gray-300 px-4 py-2 text-left text-black dark:border-gray-600 dark:text-white"
-											>Indexed Results</th
-										>
-									</tr>
-								</thead>
-								<tbody>
-									{#each data.yesterdayLeaderboard as user, i}
-										<tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
-											<td class="border border-gray-300 px-4 py-2 dark:border-gray-600">{i + 1}</td>
-											<td class="border border-gray-300 px-4 py-2 dark:border-gray-600"
-												>{user.username}</td
-											>
-											<td class="border border-gray-300 px-4 py-2 dark:border-gray-600"
-												>{formatNumber(user.score)}</td
-											>
-										</tr>
-									{/each}
-								</tbody>
-							</table>
+			<PageSection id="about" title="About these metrics">
+				<dl class="text-unemphasized-2 grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2">
+					{#each metricNotes as [term, definition] (term)}
+						<div>
+							<dt class="text-foreground inline font-semibold">{term}:</dt>
+							<dd class="inline">{definition}</dd>
 						</div>
-					{/if}
-				{:else if data.allTimeLeaderboard.length === 0}
-					<p class="py-8 text-center text-gray-500">No data available for all time.</p>
-				{:else}
-					<div class="overflow-x-auto">
-						<table class="min-w-full border-collapse border border-gray-300 dark:border-gray-600">
-							<thead>
-								<tr class="bg-gray-100 dark:bg-gray-700">
-									<th
-										class="border border-gray-300 px-4 py-2 text-left text-black dark:border-gray-600 dark:text-white"
-										>Rank</th
-									>
-									<th
-										class="border border-gray-300 px-4 py-2 text-left text-black dark:border-gray-600 dark:text-white"
-										>Username</th
-									>
-									<th
-										class="border border-gray-300 px-4 py-2 text-left text-black dark:border-gray-600 dark:text-white"
-										>Total Indexed Results</th
-									>
-								</tr>
-							</thead>
-							<tbody>
-								{#each data.allTimeLeaderboard as user, i}
-									<tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
-										<td class="border border-gray-300 px-4 py-2 dark:border-gray-600">{i + 1}</td>
-										<td class="border border-gray-300 px-4 py-2 dark:border-gray-600"
-											>{user.username}</td
-										>
-										<td class="border border-gray-300 px-4 py-2 dark:border-gray-600"
-											>{formatNumber(user.score)}</td
-										>
-									</tr>
-								{/each}
-							</tbody>
-						</table>
+					{/each}
+				</dl>
+			</PageSection>
+		</TabsContent>
+
+		<TabsContent value="leaderboard">
+			<PageSection id="top-contributors" title="Top contributors">
+				{#snippet actions()}
+					<div class="flex gap-1" role="group" aria-label="Period">
+						<Button
+							size="sm"
+							variant={showAllLeaderboard ? 'ghost' : 'secondary'}
+							aria-pressed={!showAllLeaderboard}
+							onclick={() => (showAllLeaderboard = false)}>Yesterday</Button
+						>
+						<Button
+							size="sm"
+							variant={showAllLeaderboard ? 'secondary' : 'ghost'}
+							aria-pressed={showAllLeaderboard}
+							onclick={() => (showAllLeaderboard = true)}>All Time</Button
+						>
 					</div>
+				{/snippet}
+				{#if showAllLeaderboard}
+					{@render leaderboard(
+						data.allTimeLeaderboard,
+						'Total Indexed Results',
+						'No data available for all time.'
+					)}
+				{:else}
+					{@render leaderboard(
+						data.yesterdayLeaderboard,
+						'Indexed Results',
+						'No data available for yesterday.'
+					)}
 				{/if}
-			</div>
+			</PageSection>
 		</TabsContent>
 	</Tabs>
-</main>
+</PageContainer>
 
-<style>
-	/* Ensure canvas doesn't overflow */
-	canvas {
-		max-width: 100%;
-	}
-</style>
+{#snippet leaderboard(
+	rows: { username: string; score: number }[],
+	scoreHeading: string,
+	empty: string
+)}
+	{#if rows.length === 0}
+		<Card.Root class="p-4">{empty}</Card.Root>
+	{:else}
+		<div class="bg-card relative overflow-x-auto rounded-xl border">
+			<table class="w-full border-collapse tabular-nums">
+				<thead>
+					<tr class="text-unemphasized-2 text-left text-sm">
+						<th scope="col" class="w-20 border-b px-5 py-3.5 font-semibold">Rank</th>
+						<th scope="col" class="border-b px-5 py-3.5 font-semibold">Username</th>
+						<th scope="col" class="border-b px-5 py-3.5 text-right font-semibold">{scoreHeading}</th
+						>
+					</tr>
+				</thead>
+				<tbody>
+					{#each rows as user, i (i)}
+						<tr class="[&:last-child>td]:border-b-0">
+							<td class="text-unemphasized-2 border-b px-5 py-3.5">{i + 1}</td>
+							<td class="border-b px-5 py-3.5 font-semibold break-all">{user.username}</td>
+							<td class="border-b px-5 py-3.5 text-right">{formatNumber(user.score)}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	{/if}
+{/snippet}

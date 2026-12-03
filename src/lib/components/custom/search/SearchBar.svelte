@@ -88,8 +88,7 @@
 		name="q"
 		placeholder="Search with Mwmbl..."
 		aria-label="Search with Mwmbl"
-		class={'z-20 h-12 rounded-2xl border-none pr-12 pl-4 text-lg ' +
-			(completionsVisible ? ' rounded-b-none ' : '')}
+		class={'z-20 h-12 pr-12 text-lg ' + (completionsVisible ? ' rounded-b-none border-b-0 ' : '')}
 		autocomplete="off"
 		bind:ref={input}
 		bind:value={query}

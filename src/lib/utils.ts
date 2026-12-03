@@ -5,6 +5,11 @@ export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));
 }
 
+// Shared surface for form fields (input, textarea, select) so they match the
+// search box and buttons. Kept as a class string (not a CSS utility) so `cn()`
+// can merge per-use overrides such as `rounded-b-none`.
+export const fieldSurface = 'bg-field rounded-2xl border border-transparent';
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type WithoutChild<T> = T extends { child?: any } ? Omit<T, 'child'> : T;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

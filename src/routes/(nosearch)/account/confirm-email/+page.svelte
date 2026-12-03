@@ -35,7 +35,7 @@
 				<input type="hidden" name="key" value={key} />
 				<input type="hidden" name="email" value={email} />
 				<p>Confirm {email} as the address for your Mwmbl account?</p>
-				<Button class="max-w-48" type="submit">Confirm</Button>
+				<Button class="self-start" type="submit">Confirm</Button>
 			</form>
 		{:else}
 			<p>This link is incomplete. Please use the link from your email.</p>

@@ -88,7 +88,7 @@
 		name="q"
 		placeholder="Search with Mwmbl..."
 		aria-label="Search with Mwmbl"
-		class={'bg-card z-20 h-12 rounded-2xl border-none pr-12 pl-4 text-lg ' +
+		class={'z-20 h-12 rounded-2xl border-none pr-12 pl-4 text-lg ' +
 			(completionsVisible ? ' rounded-b-none ' : '')}
 		autocomplete="off"
 		bind:ref={input}
@@ -125,7 +125,7 @@
 
 	<div class="absolute top-12 z-10 w-full" bind:clientHeight={completionsHeight}>
 		<Card.Root
-			class={'flex w-full rounded-t-none rounded-b-2xl border-none shadow-sm' +
+			class={'bg-field flex w-full rounded-t-none rounded-b-2xl border-none shadow-sm' +
 				(completionsVisible ? ' min-h-16 p-3 pt-4' : ' p-0')}
 		>
 			<ol>

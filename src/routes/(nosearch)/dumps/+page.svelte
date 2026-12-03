@@ -1,6 +1,8 @@
 <script lang="ts">
 	import RiDownloadLine from '~icons/ri/download-line';
 	import * as Card from '@/components/ui/card';
+	import { Button } from '@/components/ui/button';
+	import { Input } from '@/components/ui/input';
 	import { fileName, formatBytes, formatDuration, licenseLabel } from '$lib/dumps';
 
 	let { data } = $props();
@@ -27,7 +29,7 @@
 		timeZone: 'UTC'
 	});
 
-	let shaInput: HTMLInputElement | undefined = $state();
+	let shaInput: HTMLInputElement | null = $state(null);
 	let copyStatus: 'idle' | 'copied' | 'failed' = $state('idle');
 	let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -93,19 +95,11 @@
 						</p>
 					</div>
 					<div class="flex flex-wrap gap-2.5">
-						<a
-							href={latest.url}
-							class="bg-brand-gradient inline-flex min-h-11 items-center gap-2 rounded-lg px-5 font-bold text-black transition-opacity hover:opacity-90"
-						>
-							<RiDownloadLine class="size-5" aria-hidden="true" />
+						<Button href={latest.url} variant="gradient">
+							<RiDownloadLine aria-hidden="true" />
 							Download ({formatBytes(latest.compressed_size)})
-						</a>
-						<a
-							href={latest.manifest_url}
-							class="hover:bg-accent inline-flex min-h-11 items-center rounded-lg border px-4 font-semibold"
-						>
-							Manifest (JSON)
-						</a>
+						</Button>
+						<Button href={latest.manifest_url} variant="outline">Manifest (JSON)</Button>
 					</div>
 				</div>
 
@@ -139,21 +133,15 @@
 				<div class="flex flex-col gap-2">
 					<label for="sha" class="text-unemphasized-2 text-sm">SHA-256 checksum</label>
 					<div class="flex flex-wrap gap-2">
-						<input
+						<Input
 							id="sha"
-							bind:this={shaInput}
+							bind:ref={shaInput}
 							readonly
 							value={latest.sha256}
 							onfocus={(e) => e.currentTarget.select()}
-							class="bg-background min-h-11 min-w-0 flex-[1_1_22rem] rounded-lg border px-3 font-mono text-sm"
+							class="w-auto flex-[1_1_22rem] font-mono"
 						/>
-						<button
-							type="button"
-							onclick={() => copyChecksum(latest.sha256)}
-							class="bg-card hover:bg-accent min-h-11 rounded-lg border px-4 font-semibold hover:cursor-pointer"
-						>
-							Copy
-						</button>
+						<Button variant="outline" onclick={() => copyChecksum(latest.sha256)}>Copy</Button>
 					</div>
 					<p class="text-unemphasized-2 min-h-5 text-sm" aria-live="polite">
 						{#if copyStatus === 'copied'}

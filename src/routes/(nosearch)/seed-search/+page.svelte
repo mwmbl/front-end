@@ -1,5 +1,7 @@
 <script lang="ts">
 	import BottomLinks from '@/components/custom/brand/BottomLinks.svelte';
+	import { Button } from '@/components/ui/button';
+	import SectionIntro from './SectionIntro.svelte';
 	import SeedSearchToggle from '@/components/custom/search/SeedSearchToggle.svelte';
 	import RiArrowRightLine from '~icons/ri/arrow-right-line';
 	import RiArrowRightSLine from '~icons/ri/arrow-right-s-line';
@@ -209,7 +211,7 @@
 				>
 					Seed Search
 				</p>
-				<h1 class="font-display text-[clamp(2.6rem,6vw,4.25rem)] leading-[1.1] font-extrabold">
+				<h1 class="text-[clamp(2.6rem,6vw,4.25rem)] leading-[1.1] font-extrabold">
 					Better search results —<br />for
 					<span class="bg-brand-gradient inline-block rounded-2xl px-4 text-black">everyone</span>.
 				</h1>
@@ -228,16 +230,10 @@
 							/>
 						</div>
 					{:else}
-						<a
-							href={loginHref}
-							class="bg-primary text-primary-foreground font-display inline-flex min-h-13 items-center rounded-full px-7 text-lg font-bold hover:opacity-85"
-							>Log in to try Seed Search</a
-						>
+						<Button href={loginHref} size="lg">Log in to try Seed Search</Button>
 					{/if}
-					<a
-						href="#how"
-						class="font-display inline-flex min-h-11 items-center gap-1.5 text-lg font-bold hover:underline"
-						>See how it works<RiArrowRightLine /></a
+					<Button href="#how" variant="link" size="lg" class="px-0"
+						>See how it works<RiArrowRightLine /></Button
 					>
 				</div>
 				<p class="text-unemphasized-2">
@@ -296,20 +292,13 @@
 	<!-- Why -->
 	<section id="why" class="bg-card border-y py-16 md:py-24">
 		<div class="mx-auto flex max-w-6xl flex-col gap-12 px-6">
-			<div class="flex flex-col gap-4">
-				<p
-					class="font-display text-unemphasized-2 text-sm font-extrabold tracking-widest uppercase"
-				>
-					Why we built it
-				</p>
-				<h2 class="font-display text-[clamp(1.9rem,4vw,2.9rem)] leading-tight font-extrabold">
-					Our index is small.<br />Seed Search grows it where it counts.
-				</h2>
-			</div>
+			<SectionIntro eyebrow="Why we built it">
+				Our index is small.<br />Seed Search grows it where it counts.
+			</SectionIntro>
 			<div class="grid gap-8 md:grid-cols-3">
 				{#each reasons as reason (reason.title)}
 					<div class="flex flex-col gap-3">
-						<h3 class="font-display text-xl leading-snug font-bold">{reason.title}</h3>
+						<h3 class="text-xl leading-snug font-bold">{reason.title}</h3>
 						<p class="text-lg leading-relaxed">{reason.body}</p>
 					</div>
 				{/each}
@@ -340,21 +329,12 @@
 	<!-- What you get -->
 	<section class="py-16 md:py-24">
 		<div class="mx-auto flex max-w-6xl flex-col gap-12 px-6">
-			<div class="flex flex-col gap-4">
-				<p
-					class="font-display text-unemphasized-2 text-sm font-extrabold tracking-widest uppercase"
-				>
-					What you get
-				</p>
-				<h2 class="font-display text-[clamp(1.9rem,4vw,2.9rem)] leading-tight font-extrabold">
-					One switch, next to the search bar.
-				</h2>
-			</div>
+			<SectionIntro eyebrow="What you get">One switch, next to the search bar.</SectionIntro>
 			<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
 				{#each features as feature (feature.title)}
 					<div class="bg-card flex flex-col gap-3 rounded-2xl border p-7">
 						<feature.icon class="h-7 w-7" aria-hidden="true" />
-						<h3 class="font-display text-xl leading-snug font-bold">{feature.title}</h3>
+						<h3 class="text-xl leading-snug font-bold">{feature.title}</h3>
 						<p class="leading-relaxed">{feature.body}</p>
 					</div>
 				{/each}
@@ -369,7 +349,7 @@
 				<p class="font-display text-sm font-extrabold tracking-widest text-stone-300 uppercase">
 					Privacy
 				</p>
-				<h2 class="font-display text-[clamp(1.9rem,4vw,2.9rem)] leading-tight font-extrabold">
+				<h2 class="text-[clamp(1.9rem,4vw,2.9rem)] leading-tight font-extrabold">
 					Your query goes out.<br />You don't.
 				</h2>
 				<p class="text-lg leading-relaxed text-stone-200">
@@ -381,12 +361,12 @@
 			</div>
 			<div class="grid min-w-0 flex-[1_1_460px] gap-4 sm:grid-cols-2">
 				<div class="flex flex-col gap-3 rounded-2xl bg-white/10 p-7">
-					<h3 class="font-display text-xl leading-snug font-bold">Sent to EUSP and TypeSafe AI</h3>
+					<h3 class="text-xl leading-snug font-bold">Sent to EUSP and TypeSafe AI</h3>
 					<p class="rounded-lg bg-black/40 px-4 py-3 font-mono">"rust async runtimes"</p>
 					<p class="text-stone-200">The text of your query, and nothing else.</p>
 				</div>
 				<div class="flex flex-col gap-3 rounded-2xl bg-white/10 p-7">
-					<h3 class="font-display text-xl leading-snug font-bold">Never sent</h3>
+					<h3 class="text-xl leading-snug font-bold">Never sent</h3>
 					<ul class="list-disc pl-5 leading-loose text-stone-200">
 						<li>Your name or email address</li>
 						<li>Your username or account ID</li>
@@ -404,20 +384,13 @@
 	<!-- How it works -->
 	<section id="how" class="scroll-mt-8 py-16 md:py-24">
 		<div class="mx-auto flex max-w-6xl flex-col gap-12 px-6">
-			<div class="flex flex-col gap-4">
-				<p
-					class="font-display text-unemphasized-2 text-sm font-extrabold tracking-widest uppercase"
-				>
-					How it works
-				</p>
-				<h2 class="font-display text-[clamp(1.9rem,4vw,2.9rem)] leading-tight font-extrabold">
-					Two sources, one ranking,<br />and a write back to the index.
-				</h2>
-				<p class="max-w-3xl text-xl leading-relaxed">
+			<SectionIntro eyebrow="How it works">
+				Two sources, one ranking,<br />and a write back to the index.
+				{#snippet intro()}
 					Seed Search is a single request to Mwmbl. Here's what happens between your query and your
 					results.
-				</p>
-			</div>
+				{/snippet}
+			</SectionIntro>
 
 			<div class="flex flex-col gap-3">
 				<div class="flex flex-wrap items-stretch gap-2.5">
@@ -471,7 +444,7 @@
 				{#each steps as step, index (step.title)}
 					<li class="bg-card flex flex-col gap-3 rounded-2xl border p-7">
 						<span class="text-unemphasized-2 font-mono text-sm">0{index + 1}</span>
-						<h3 class="font-display text-xl leading-snug font-bold">{step.title}</h3>
+						<h3 class="text-xl leading-snug font-bold">{step.title}</h3>
 						<p class="leading-relaxed">{step.body}</p>
 					</li>
 				{/each}
@@ -479,7 +452,7 @@
 
 			<div class="bg-card flex flex-col gap-7 rounded-2xl border p-6 md:p-9">
 				<div class="flex flex-col gap-2">
-					<h3 class="font-display text-2xl text-xl leading-snug font-bold">The scoring rule</h3>
+					<h3 class="text-2xl text-xl leading-snug font-bold">The scoring rule</h3>
 					<p class="text-lg leading-relaxed">
 						Jev answers two questions about every candidate. We combine its answers with EUSP's own
 						ranking, which our tests showed is worth trusting near the top.
@@ -537,26 +510,19 @@
 	<!-- How we measured it -->
 	<section id="measured" class="bg-card border-y py-16 md:py-24">
 		<div class="mx-auto flex max-w-6xl flex-col gap-12 px-6">
-			<div class="flex flex-col gap-4">
-				<p
-					class="font-display text-unemphasized-2 text-sm font-extrabold tracking-widest uppercase"
-				>
-					How we measured it
-				</p>
-				<h2 class="font-display text-[clamp(1.9rem,4vw,2.9rem)] leading-tight font-extrabold">
-					We judge whole result lists,<br />not single pages.
-				</h2>
-				<p class="max-w-3xl text-xl leading-relaxed">
+			<SectionIntro eyebrow="How we measured it">
+				We judge whole result lists,<br />not single pages.
+				{#snippet intro()}
 					Grading pages one at a time misses what makes a results page good: whether the top result
 					answers the query, and whether the list is full of duplicates or junk. So we show a judge
 					two complete top tens and ask which is better.
-				</p>
-			</div>
+				{/snippet}
+			</SectionIntro>
 
 			<div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
 				{#each method as point (point.title)}
 					<div class="border-foreground flex flex-col gap-2 border-t-2 pt-4">
-						<h3 class="font-display text-xl leading-snug font-bold">{point.title}</h3>
+						<h3 class="text-xl leading-snug font-bold">{point.title}</h3>
 						<p class="leading-relaxed">{point.body}</p>
 					</div>
 				{/each}
@@ -564,7 +530,7 @@
 
 			<figure class="bg-background flex flex-col gap-6 rounded-2xl border p-6 md:p-9">
 				<figcaption class="flex flex-col gap-2">
-					<h3 class="font-display text-2xl text-xl leading-snug font-bold">Results</h3>
+					<h3 class="text-2xl text-xl leading-snug font-bold">Results</h3>
 					<p class="text-unemphasized-2">
 						Judge preference on the −3 to +3 scale, with 95% confidence intervals. Right of zero
 						means the judge preferred the first list.
@@ -635,7 +601,7 @@
 			<div class="grid gap-5 lg:grid-cols-3">
 				{#each [{ title: "What didn't help", items: notHelped }, { title: 'Where we still fall short', items: shortfalls }, { title: 'Caveats', items: caveats }] as group (group.title)}
 					<div class="bg-background flex flex-col gap-3 rounded-2xl border p-7">
-						<h3 class="font-display text-xl leading-snug font-bold">{group.title}</h3>
+						<h3 class="text-xl leading-snug font-bold">{group.title}</h3>
 						<ul class="flex list-disc flex-col gap-1.5 pl-5 leading-relaxed">
 							{#each group.items as item (item)}
 								<li>{item}</li>
@@ -656,9 +622,7 @@
 	<!-- Closing call to action -->
 	<section class="py-20 md:py-28">
 		<div class="mx-auto flex max-w-6xl flex-col items-center gap-7 px-6 text-center">
-			<h2
-				class="font-display max-w-3xl text-[clamp(1.9rem,4vw,2.9rem)] leading-tight font-extrabold"
-			>
+			<h2 class="max-w-3xl text-[clamp(1.9rem,4vw,2.9rem)] leading-tight font-extrabold">
 				Every search you make can make Mwmbl
 				<span class="bg-brand-gradient inline-block rounded-xl px-3 text-black">better</span>.
 			</h2>
@@ -672,22 +636,12 @@
 			</p>
 			<div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
 				{#if loggedIn}
-					<a
-						href="/"
-						class="bg-primary text-primary-foreground font-display inline-flex min-h-13 items-center rounded-full px-7 text-lg font-bold hover:opacity-85"
-						>Start searching</a
-					>
+					<Button href="/" size="lg">Start searching</Button>
 				{:else}
-					<a
-						href={loginHref}
-						class="bg-primary text-primary-foreground font-display inline-flex min-h-13 items-center rounded-full px-7 text-lg font-bold hover:opacity-85"
-						>Log in to try Seed Search</a
-					>
+					<Button href={loginHref} size="lg">Log in to try Seed Search</Button>
 				{/if}
-				<a
-					href="https://github.com/mwmbl/mwmbl"
-					class="font-display inline-flex min-h-11 items-center gap-1.5 text-lg font-bold hover:underline"
-					>Read the code<RiArrowRightLine /></a
+				<Button href="https://github.com/mwmbl/mwmbl" variant="link" size="lg" class="px-0"
+					>Read the code<RiArrowRightLine /></Button
 				>
 			</div>
 		</div>

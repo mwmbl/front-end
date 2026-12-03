@@ -8,12 +8,15 @@
 	import BottomLinks from '@/components/custom/brand/BottomLinks.svelte';
 
 	import RiCheckLine from '~icons/ri/check-line';
-	import RiPlantLine from '~icons/ri/plant-line';
 	import RiLoader4Line from '~icons/ri/loader-4-line';
 
 	import type { MembershipTierId } from './+page.server';
-	import { formatPrice, perkParts, tierIcons as icons } from './tiers';
+	import ErrorNote from './ErrorNote.svelte';
+	import Hero from './Hero.svelte';
 	import MemberView from './MemberView.svelte';
+	import Pill from './Pill.svelte';
+	import SectionLabel from './SectionLabel.svelte';
+	import TierCard from './TierCard.svelte';
 	import VolunteerView from './VolunteerView.svelte';
 
 	let { data, form } = $props();
@@ -72,15 +75,15 @@
 <div class="membership-page flex flex-col">
 	{#snippet status()}
 		{#if waitingForWebhook}
-			<span class="pill">
+			<Pill>
 				<RiLoader4Line class="animate-spin" /> Thank you! Setting up your membership…
-			</span>
+			</Pill>
 		{:else if justPaid}
-			<span class="pill">
-				<RiCheckLine class="check" /> Thank you! Your membership will appear here shortly
-			</span>
+			<Pill>
+				<RiCheckLine class="text-(--mv-check)" /> Thank you! Your membership will appear here shortly
+			</Pill>
 		{:else if loggedIn && !volunteer}
-			<span class="pill"><RiCheckLine class="check" /> Your account is ready</span>
+			<Pill><RiCheckLine class="text-(--mv-check)" /> Your account is ready</Pill>
 		{/if}
 	{/snippet}
 
@@ -96,32 +99,21 @@
 				{status}
 			/>
 		{:else}
-			<section
-				class="mx-auto flex max-w-3xl flex-col items-center gap-5 px-4 pt-10 text-center sm:px-8 sm:pt-16"
-			>
-				{@render status()}
-				<h1 class="text-4xl leading-snug! font-bold text-balance md:text-5xl lg:text-6xl">
-					We need you to help Mwmbl grow
-				</h1>
-				<p class="text-unemphasized-2 text-lg text-pretty sm:text-xl">
+			<Hero title="We need you to help Mwmbl grow" top={status}>
+				{#snippet lead()}
 					Members are our roots, supporting ethical, free search — built in the open, by and for the
 					people who use it.
-				</p>
-			</section>
+				{/snippet}
+			</Hero>
 		{/if}
 
 		<main class="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-8 sm:pb-16">
-			<div
-				id="join"
-				class="text-unemphasized-2 mt-16 mb-6 scroll-mt-8 text-center text-sm font-semibold tracking-[0.12em]"
-			>
+			<SectionLabel id="join" class="mt-16 mb-6 scroll-mt-8">
 				{volunteer ? 'BECOME A PAYING MEMBER TOO' : 'PLANT YOUR SUPPORT'}
-			</div>
+			</SectionLabel>
 
 			{#if error}
-				<div role="alert" class="bg-card text-destructive mb-6 rounded-2xl p-4 text-center">
-					{error}
-				</div>
+				<ErrorNote class="mb-6">{error}</ErrorNote>
 			{/if}
 
 			<section
@@ -129,77 +121,54 @@
 				aria-label="Membership levels"
 			>
 				{#each data.tiers as tier (tier.tier)}
-					{@const Icon = icons[tier.tier] ?? RiPlantLine}
 					{@const popular = tier.tier === popularTier}
-					<article class="tier bg-card flex flex-col gap-6 rounded-2xl p-6 sm:p-8" class:popular>
-						<div class="flex items-center gap-4">
-							<span class="tier-icon"><Icon /></span>
-							<h2 class="font-display text-2xl font-bold">{tier.name}</h2>
-							{#if popular}
-								<span class="chip">Popular</span>
-							{/if}
-						</div>
-						<div class="flex items-baseline gap-2">
-							<b class="font-display text-5xl leading-none font-extrabold">
-								{formatPrice(tier.monthly_price_pence)}
-							</b>
-							<span class="text-unemphasized-2 text-lg">/ month</span>
-						</div>
-						<ul class="flex flex-1 flex-col gap-4">
-							{#each tier.perks as perk}
-								<li class="grid grid-cols-[1.25rem_1fr] gap-3 text-lg leading-[1.45] text-pretty">
-									<RiCheckLine class="check mt-0.5 size-5" />
-									<span>
-										{#each perkParts(perk) as part}
-											{#if part.bold}<b class="font-bold">{part.text}</b>{:else}{part.text}{/if}
-										{/each}
-									</span>
-								</li>
-							{/each}
-						</ul>
-						{#if !loggedIn}
-							<Button
-								variant="secondary"
-								class={popular ? 'cta cta-gradient' : 'cta'}
-								href="/account?next=/membership"
-							>
-								Join as {tier.name}
-							</Button>
-						{:else}
-							<form
-								method="post"
-								action="?/checkout"
-								use:enhance={({ formData }) => {
-									formData.set('embedOrigin', window.location.origin);
-									pendingTier = tier.tier;
-									checkoutError = null;
-									return async ({ result, update }) => {
-										if (result.type === 'success' && result.data?.checkoutUrl) {
-											await openEmbeddedCheckout(result.data.checkoutUrl as string);
-										} else if (result.type === 'failure') {
-											checkoutError = (result.data?.error as string) ?? null;
-										} else {
-											await update();
-										}
-										pendingTier = null;
-									};
-								}}
-							>
-								<input type="hidden" name="tier" value={tier.tier} />
+					<TierCard {tier} highlighted={popular} chip={popular ? 'Popular' : undefined}>
+						{#snippet action()}
+							{#if !loggedIn}
 								<Button
-									type="submit"
-									variant="secondary"
-									class={popular ? 'cta cta-gradient w-full' : 'cta w-full'}
-									disabled={pendingTier !== null}
+									variant={popular ? 'gradient' : 'secondary'}
+									size="lg"
+									href="/account?next=/membership"
 								>
-									{#if pendingTier === tier.tier}
-										<RiLoader4Line class="animate-spin" />
-									{/if}
 									Join as {tier.name}
 								</Button>
-							</form>
-						{/if}
-					</article>
+							{:else}
+								<form
+									method="post"
+									action="?/checkout"
+									use:enhance={({ formData }) => {
+										formData.set('embedOrigin', window.location.origin);
+										pendingTier = tier.tier;
+										checkoutError = null;
+										return async ({ result, update }) => {
+											if (result.type === 'success' && result.data?.checkoutUrl) {
+												await openEmbeddedCheckout(result.data.checkoutUrl as string);
+											} else if (result.type === 'failure') {
+												checkoutError = (result.data?.error as string) ?? null;
+											} else {
+												await update();
+											}
+											pendingTier = null;
+										};
+									}}
+								>
+									<input type="hidden" name="tier" value={tier.tier} />
+									<Button
+										type="submit"
+										variant={popular ? 'gradient' : 'secondary'}
+										size="lg"
+										class="w-full"
+										disabled={pendingTier !== null}
+									>
+										{#if pendingTier === tier.tier}
+											<RiLoader4Line class="animate-spin" />
+										{/if}
+										Join as {tier.name}
+									</Button>
+								</form>
+							{/if}
+						{/snippet}
+					</TierCard>
 				{/each}
 			</section>
 
@@ -213,7 +182,7 @@
 					ad-free. All funds go to support the development of free search through the non-profit
 					Mwmbl Foundation.
 				</p>
-				<a href="/" class="link text-lg font-medium underline underline-offset-4">
+				<a href="/" class="text-lg font-medium text-(--mv-link) underline underline-offset-4">
 					Not now — let me explore
 				</a>
 			</div>
@@ -232,19 +201,19 @@
 		--secondary: oklch(0.9 0.035 145);
 		--muted: oklch(0.9 0.035 145);
 		--border: oklch(0.9 0.03 145);
+		/* Gradient buttons and highlights go green here. */
+		--brand-gradient: linear-gradient(
+			in oklab 130deg,
+			oklch(0.94 0.1 105),
+			oklch(0.86 0.14 130),
+			oklch(0.78 0.15 150)
+		);
 
 		--mv-green: #009639;
 		--mv-green-soft: oklch(0.94 0.045 150);
 		--mv-panel: oklch(0.97 0.015 145);
 		--mv-check: #009639;
 		--mv-link: #007a2e;
-		--mv-chip-fg: #fff;
-		--mv-grad: linear-gradient(
-			in oklab 130deg,
-			oklch(0.94 0.1 105),
-			oklch(0.86 0.14 130),
-			oklch(0.78 0.15 150)
-		);
 	}
 	:global(:root.dark:has(.membership-page)) {
 		--background: oklch(0.2 0.015 150);
@@ -259,69 +228,6 @@
 		--mv-link: oklch(0.8 0.13 150);
 	}
 
-	.pill {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		background: var(--card);
-		border-radius: 1rem;
-		padding: 0.375rem 1rem;
-		font-weight: 500;
-		color: var(--unemphasized-2);
-	}
-	.membership-page :global(.check) {
-		color: var(--mv-check);
-	}
-	.link {
-		color: var(--mv-link);
-	}
-
-	.tier {
-		border: 2px solid transparent;
-	}
-	.tier.popular {
-		border-color: var(--mv-green);
-		box-shadow:
-			0 10px 15px -3px hsl(0 0% 0% / 0.1),
-			0 4px 6px -4px hsl(0 0% 0% / 0.1);
-	}
-
-	.tier-icon {
-		display: grid;
-		place-items: center;
-		width: 3rem;
-		height: 3rem;
-		flex-shrink: 0;
-		border-radius: 1rem;
-		background: var(--mv-green-soft);
-		color: var(--mv-green);
-		font-size: 1.5rem;
-	}
-	.popular .tier-icon {
-		background-image: var(--mv-grad);
-		background-color: hsl(220 8% 95% / 0.6);
-		background-blend-mode: lighten;
-	}
-	:global(.dark) .popular .tier-icon {
-		color: #000;
-		background-color: hsl(220 8% 95% / 0.15);
-	}
-
-	.chip {
-		margin-left: auto;
-		border-radius: 1rem;
-		padding: 0.25rem 0.75rem;
-		background: var(--mv-green);
-		color: var(--mv-chip-fg);
-		font-size: 0.875rem;
-		font-weight: 600;
-	}
-
-	.tier :global(.cta) {
-		width: 100%;
-		height: 3rem;
-		font-size: 1.125rem;
-	}
 	/* Polar's embed script forces `color-scheme: normal` on its iframe. When that differs from the
 	   checkout page's own scheme, the browser paints an opaque backdrop behind it instead of letting
 	   the page show through, so match the iframe to the theme we asked Polar for. */
@@ -330,17 +236,5 @@
 	}
 	:global(iframe[src*='embed=true'][src*='theme=light']) {
 		color-scheme: light !important;
-	}
-
-	.tier :global(.cta:not(.cta-gradient):hover) {
-		opacity: 0.8;
-	}
-	.tier :global(.cta-gradient) {
-		background-image: var(--mv-grad);
-		color: #000;
-		transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
-	}
-	.tier :global(.cta-gradient:hover) {
-		transform: scale(1.03);
 	}
 </style>

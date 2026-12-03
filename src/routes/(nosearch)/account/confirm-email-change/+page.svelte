@@ -27,7 +27,7 @@
 			<form method="post" class="flex flex-col gap-2">
 				<input type="hidden" name="token" value={token} />
 				<p>Use this address for your Mwmbl account from now on?</p>
-				<Button class="max-w-48" type="submit">Confirm</Button>
+				<Button class="self-start" type="submit">Confirm</Button>
 			</form>
 		{:else}
 			<p>This link is missing its token. Please use the link from your email.</p>

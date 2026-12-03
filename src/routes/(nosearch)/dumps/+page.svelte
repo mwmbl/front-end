@@ -3,6 +3,11 @@
 	import * as Card from '@/components/ui/card';
 	import { Button } from '@/components/ui/button';
 	import { Input } from '@/components/ui/input';
+	import PageContainer from '@/components/custom/layout/PageContainer.svelte';
+	import PageHeader from '@/components/custom/layout/PageHeader.svelte';
+	import PageSection from '@/components/custom/layout/PageSection.svelte';
+	import StatGrid from '@/components/custom/layout/StatGrid.svelte';
+	import Stat from '@/components/custom/layout/Stat.svelte';
 	import { fileName, formatBytes, formatDuration, licenseLabel } from '$lib/dumps';
 
 	let { data } = $props();
@@ -63,15 +68,11 @@
 	<title>Index dumps - Mwmbl</title>
 </svelte:head>
 
-<main class="flex w-full max-w-5xl flex-col gap-10 self-center px-6 py-8">
-	<section class="flex max-w-2xl flex-col gap-3">
-		<p class="text-unemphasized-2 text-sm font-semibold tracking-wide uppercase">Open data</p>
-		<h1 class="text-4xl font-bold tracking-tight">Index dumps</h1>
-		<p class="text-unemphasized-2 text-lg">
-			Mwmbl's search index is built by volunteers and belongs to everyone. Download a full snapshot
-			to run your own copy of the index or study it.
-		</p>
-	</section>
+<PageContainer>
+	<PageHeader eyebrow="Open data" title="Index dumps">
+		Mwmbl's search index is built by volunteers and belongs to everyone. Download a full snapshot to
+		run your own copy of the index or study it.
+	</PageHeader>
 
 	{#if data.error}
 		<Card.Root class="p-4 outline-red-100 outline-solid dark:outline-red-900">
@@ -103,32 +104,12 @@
 					</div>
 				</div>
 
-				<dl
-					class="bg-border grid grid-cols-1 gap-px overflow-hidden rounded-lg border sm:grid-cols-2 lg:grid-cols-4"
-				>
-					<div class="bg-card px-4 py-4">
-						<dt class="text-unemphasized-2 text-sm">Index pages</dt>
-						<dd class="mt-1 text-2xl font-bold tabular-nums">
-							{numberFormat.format(latest.num_pages)}
-						</dd>
-					</div>
-					<div class="bg-card px-4 py-4">
-						<dt class="text-unemphasized-2 text-sm">Page size</dt>
-						<dd class="mt-1 text-2xl font-bold tabular-nums">
-							{numberFormat.format(latest.page_size)} B
-						</dd>
-					</div>
-					<div class="bg-card px-4 py-4">
-						<dt class="text-unemphasized-2 text-sm">Compressed</dt>
-						<dd class="mt-1 text-2xl font-bold tabular-nums">
-							{formatBytes(latest.compressed_size)}
-						</dd>
-					</div>
-					<div class="bg-card px-4 py-4">
-						<dt class="text-unemphasized-2 text-sm">Uncompressed</dt>
-						<dd class="mt-1 text-2xl font-bold tabular-nums">{formatBytes(latest.size)}</dd>
-					</div>
-				</dl>
+				<StatGrid class="rounded-lg lg:grid-cols-4">
+					<Stat label="Index pages" value={numberFormat.format(latest.num_pages)} />
+					<Stat label="Page size" value="{numberFormat.format(latest.page_size)} B" />
+					<Stat label="Compressed" value={formatBytes(latest.compressed_size)} />
+					<Stat label="Uncompressed" value={formatBytes(latest.size)} />
+				</StatGrid>
 
 				<div class="flex flex-col gap-2">
 					<label for="sha" class="text-unemphasized-2 text-sm">SHA-256 checksum</label>
@@ -163,8 +144,7 @@
 			</Card.Root>
 		</section>
 
-		<section class="flex flex-col gap-4" aria-labelledby="all">
-			<h2 id="all" class="text-2xl font-bold">All dumps</h2>
+		<PageSection id="all" title="All dumps">
 			<div class="bg-card relative overflow-x-auto rounded-xl border">
 				<table class="w-full min-w-[52rem] border-collapse tabular-nums">
 					<thead>
@@ -218,7 +198,7 @@
 					</tbody>
 				</table>
 			</div>
-		</section>
+		</PageSection>
 
 		<section class="grid grid-cols-1 gap-6 md:grid-cols-2" aria-labelledby="using">
 			<div class="flex flex-col gap-3">
@@ -245,4 +225,4 @@ echo '{latest.sha256}  {fileName(latest)}' | sha256sum -c
 zstd -d '{fileName(latest)}' -o '{latest.index_name}'</pre>
 		</section>
 	{/if}
-</main>
+</PageContainer>

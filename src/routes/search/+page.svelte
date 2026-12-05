@@ -81,7 +81,7 @@
 						</Button>
 					{/snippet}
 				</Popover.Trigger>
-				<Popover.Content class="mt-2"><Options /></Popover.Content>
+				<Popover.Content class="mt-2"><Options loginStatus={data.loginStatus} /></Popover.Content>
 			</Popover.Root>
 		</div>
 	</header>

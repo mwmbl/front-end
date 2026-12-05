@@ -62,7 +62,7 @@
 				<Button variant="link" href="/stats" class="px-0 text-left">Statistics</Button>
 				<Button variant="link" href="/dumps" class="px-0 text-left">Index dumps</Button>
 			</div>
-			<Options />
+			<Options loginStatus={status} />
 		</div>
 	</Sheet.Content>
 </Sheet.Root>

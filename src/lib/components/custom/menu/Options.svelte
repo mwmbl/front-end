@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
 	import { Switch } from '$lib/components/ui/switch';
 	import { Label } from '$lib/components/ui/label';
 	import { Skeleton } from '@/components/ui/skeleton';
@@ -8,6 +10,8 @@
 	import { toggleMode } from 'mode-watcher';
 	import PhSunFill from '~icons/ph/sun-fill';
 	import PhMoonFill from '~icons/ph/moon-fill';
+
+	let { loginStatus }: { loginStatus?: string } = $props();
 
 	let { options } = localStorageOptions;
 	$effect(() => {
@@ -19,6 +23,20 @@
 	$effect(() => {
 		loaded = true;
 	});
+
+	const loggedIn = $derived(loginStatus === 'assumeLoggedIn');
+	const loginHref = $derived(
+		`/account?next=${encodeURIComponent(page.url.pathname + page.url.search)}`
+	);
+
+	function onShowVotingInterfaceChange(value: boolean) {
+		// Logged-out users are sent to log in instead of seeing the voting interface.
+		if (value && !loggedIn) {
+			goto(loginHref);
+			return;
+		}
+		options.showVotingInterface = value;
+	}
 </script>
 
 <div class="flex flex-col gap-3">
@@ -57,7 +75,8 @@
 			<Switch
 				id="show-voting-switch"
 				class="switch-fade"
-				bind:checked={options.showVotingInterface}
+				checked={options.showVotingInterface}
+				onCheckedChange={onShowVotingInterfaceChange}
 			/>
 		{/if}
 		<Label for="show-voting-switch">Show voting interface</Label>

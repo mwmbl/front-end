@@ -24,8 +24,12 @@
 	} = $props();
 
 	import { localStorageOptions } from '@/localStorageOptions.svelte';
-	import { faviconUrl } from '$lib/utils';
+	import { cn, faviconUrl } from '$lib/utils';
 	let { options } = localStorageOptions;
+
+	// Only reserve the vote-buttons column when they'll actually render, so the
+	// card doesn't keep a blank right-pad while the voting interface is hidden.
+	let showVotes = $derived(result.votes !== undefined && options.showVotingInterface);
 
 	// `google` and `user` mark how a page first entered the Mwmbl index, not where the result came from.
 	const SOURCE_LABELS: Record<string, string> = {
@@ -50,7 +54,12 @@
 </script>
 
 <a href={result.url} class="group max-w-full" target={options.openInNewTab ? '_blank' : '_self'}>
-	<Card.Root class="grid w-full grid-cols-[minmax(0,1fr)_4rem] flex-col gap-2 p-0">
+	<Card.Root
+		class={cn(
+			'grid w-full flex-col gap-2 p-0',
+			showVotes ? 'grid-cols-[minmax(0,1fr)_4rem]' : 'grid-cols-1'
+		)}
+	>
 		<div class="flex min-w-0 flex-col gap-2 p-4">
 			<div
 				class="text-unemphasized-2 grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-2 leading-snug font-medium group-hover:underline"
@@ -104,7 +113,7 @@
 				{/each}
 			</Card.Description>
 		</div>
-		{#if result.votes !== undefined}
+		{#if showVotes}
 			<VoteButtons url={result.url} {query} votes={result.votes} />
 		{/if}
 	</Card.Root>

@@ -2,6 +2,7 @@
 	import * as Card from '$lib/components/ui/card';
 	import MdiWikipedia from '~icons/mdi/wikipedia';
 	import RiArrowDownWideFill from '~icons/ri/arrow-down-wide-fill';
+	import { cn } from '$lib/utils';
 
 	import VoteButtons from './VoteButtons.svelte';
 
@@ -20,6 +21,13 @@
 		};
 		query?: string;
 	} = $props();
+
+	import { localStorageOptions } from '@/localStorageOptions.svelte';
+	let { options } = localStorageOptions;
+
+	// Only reserve the vote-buttons column when they'll actually render, so the
+	// card doesn't keep a blank right-pad while the voting interface is hidden.
+	let showVotes = $derived(result.votes !== undefined && options.showVotingInterface);
 
 	const wikipediaPage = $derived(result.url.replace('https://en.wikipedia.org/wiki/', ''));
 
@@ -50,7 +58,9 @@
 		</Card.Content>
 	</Card.Root>
 {:then wikipediaSummary}
-	<Card.Root class="grid w-full grid-cols-[1fr_4rem] p-0 sm:gap-2">
+	<Card.Root
+		class={cn('grid w-full p-0 sm:gap-2', showVotes ? 'grid-cols-[1fr_4rem]' : 'grid-cols-1')}
+	>
 		<div class="flex flex-col">
 			<Card.Content class="mb-4 grid grid-cols-1 gap-6 p-6 sm:grid-cols-2">
 				<div>
@@ -107,7 +117,7 @@
 			</a>
 		</div>
 
-		{#if result.votes !== undefined}
+		{#if showVotes}
 			<VoteButtons url={result.url} {query} votes={result.votes} />
 		{/if}
 	</Card.Root>

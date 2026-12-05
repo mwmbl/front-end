@@ -7,10 +7,14 @@
 	let {
 		url,
 		query,
+		title,
+		description,
 		votes
 	}: {
 		url: string;
 		query?: string;
+		title: string;
+		description: string;
 		votes:
 			| { upvotes: number; downvotes: number; user_vote: null | 'upvote' | 'downvote' }
 			| undefined;
@@ -27,6 +31,8 @@
 				body: JSON.stringify({
 					url,
 					query,
+					title,
+					description,
 					vote_type: type
 				})
 			});

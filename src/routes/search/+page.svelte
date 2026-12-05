@@ -18,6 +18,7 @@
 	import SeedCrawlPanel from '@/components/custom/search/SeedCrawlPanel.svelte';
 	import ImageStrip from '@/components/custom/search/ImageStrip.svelte';
 	import Widgets from '@/components/custom/search/widgets/Widgets.svelte';
+	import { stripSlot } from '$lib/image-strip';
 
 	let { data } = $props();
 
@@ -26,6 +27,8 @@
 	);
 
 	const results = $derived(!wikipediaCard ? data.results : data.results.slice(1));
+
+	const stripAt = $derived(stripSlot(data.imagesPosition, wikipediaCard));
 
 	// For arithmetic the API searches "calculator" instead, as the query has nothing to search for.
 	const calculation = $derived(data.widgets.some((widget) => widget.type === 'calculation'));
@@ -109,23 +112,34 @@
 			/>
 		</div>
 		<Widgets widgets={data.widgets} query={data.query ?? ''} />
-		<!-- Keyed so a new search starts collapsed, with no sizes or failures from the last one. -->
-		{#key data.query}
-			<ImageStrip
-				images={data.images}
-				displayCount={data.imagesDisplayCount}
-				seed={data.searchMode === 'seed'}
-			/>
-		{/key}
+		{#snippet imageStrip()}
+			<!-- Keyed so a new search starts collapsed, with no sizes or failures from the last one. -->
+			{#key data.query}
+				<ImageStrip
+					images={data.images}
+					displayCount={data.imagesDisplayCount}
+					seed={data.searchMode === 'seed'}
+				/>
+			{/key}
+		{/snippet}
+		{#if stripAt === null}
+			{@render imageStrip()}
+		{/if}
 		{#if calculation && data.results.length > 0}
 			<h2 class="text-muted-foreground -mb-2 text-sm font-medium">Calculators on the web</h2>
 		{/if}
 		{#if wikipediaCard}
 			<WikipediaCard result={data.results[0]} query={data.query} />
 		{/if}
-		{#each results as result}
+		{#each results as result, index}
+			{#if index === stripAt}
+				{@render imageStrip()}
+			{/if}
 			<SearchResult {result} query={data.query} />
 		{/each}
+		{#if stripAt !== null && stripAt >= results.length}
+			{@render imageStrip()}
+		{/if}
 		{#if data.searchFailed}
 			<div class="flex justify-center p-4">
 				<h2 class="text-2xl font-semibold">

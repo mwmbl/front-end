@@ -50,6 +50,20 @@ export function parseDisplayCount(raw: unknown): number {
 	return typeof raw === 'number' && Number.isInteger(raw) && raw > 0 ? raw : DEFAULT_DISPLAY_COUNT;
 }
 
+// How many web results come before the strip: the API sends more than 0 when the query doesn't call
+// for images (mwmbl/mwmbl#673), so they're shown further down rather than not at all.
+export function parseImagesPosition(raw: unknown): number {
+	return typeof raw === 'number' && Number.isInteger(raw) && raw > 0 ? raw : 0;
+}
+
+// Where the strip goes among the results listed after the Wikipedia card: before the card and every
+// result (null), or before the listed result at this index, which is past the end to go after the last.
+// The API's position counts the card's result, which isn't listed.
+export function stripSlot(position: number, wikipediaCard: boolean): number | null {
+	if (position === 0) return null;
+	return wikipediaCard ? position - 1 : position;
+}
+
 export type StripTile =
 	| { kind: 'image'; index: number; flex: string }
 	| { kind: 'more'; flex: string };

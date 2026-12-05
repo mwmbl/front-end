@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_DISPLAY_COUNT, parseDisplayCount, parseImages, stripRows } from './image-strip';
+import {
+	DEFAULT_DISPLAY_COUNT,
+	parseDisplayCount,
+	parseImages,
+	parseImagesPosition,
+	stripRows,
+	stripSlot
+} from './image-strip';
 
 const apiImage = {
 	title: 'Banana-Sitia-Crete.jpg',
@@ -44,6 +51,29 @@ describe('parseImages', () => {
 	it('links the file page when the licence URL is unusable', () => {
 		const [image] = parseImages([{ ...apiImage, license_url: 'data:text/html,hi' }]);
 		expect(image.licenseUrl).toBe(apiImage.page_url);
+	});
+});
+
+describe('parseImagesPosition', () => {
+	it('uses a positive integer and puts the strip first otherwise', () => {
+		expect(parseImagesPosition(3)).toBe(3);
+		expect(parseImagesPosition(undefined)).toBe(0);
+		expect(parseImagesPosition(-1)).toBe(0);
+		expect(parseImagesPosition(2.5)).toBe(0);
+		expect(parseImagesPosition('3')).toBe(0);
+	});
+});
+
+describe('stripSlot', () => {
+	it('puts the strip before everything at position 0, card or not', () => {
+		expect(stripSlot(0, false)).toBeNull();
+		expect(stripSlot(0, true)).toBeNull();
+	});
+
+	it('counts the Wikipedia card as the first result', () => {
+		expect(stripSlot(3, false)).toBe(3);
+		expect(stripSlot(3, true)).toBe(2);
+		expect(stripSlot(1, true)).toBe(0);
 	});
 });
 

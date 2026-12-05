@@ -44,6 +44,10 @@
 
 	let urlSegments = $derived(result.url.replace(/.*:\/\//, '').split('/'));
 
+	// Vote requests send the plain text, not the highlighted segments used for display.
+	let plainTitle = $derived(result.title.map((segment) => segment.value).join(''));
+	let plainDescription = $derived(result.extract.map((segment) => segment.value).join(''));
+
 	let favicon = $derived.by(() => {
 		try {
 			return faviconUrl(new URL(result.url).hostname);
@@ -114,7 +118,13 @@
 			</Card.Description>
 		</div>
 		{#if showVotes}
-			<VoteButtons url={result.url} {query} votes={result.votes} />
+			<VoteButtons
+				url={result.url}
+				{query}
+				title={plainTitle}
+				description={plainDescription}
+				votes={result.votes}
+			/>
 		{/if}
 	</Card.Root>
 </a>

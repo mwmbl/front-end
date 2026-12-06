@@ -32,6 +32,11 @@ export function toSegments(text: string, terms: string[]): TextSegment[] {
 		}));
 }
 
+// Vote requests send plain text, not the highlighted segments used for display.
+export function segmentsToPlainText(segments: TextSegment[]): string {
+	return segments.map((segment) => segment.value).join('');
+}
+
 export function hitToResult(hit: SearchHit) {
 	return {
 		url: hit.url,

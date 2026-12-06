@@ -1,4 +1,3 @@
-
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { Button } from '@/components/ui/button';
@@ -33,9 +32,7 @@
 	<h2 class="-mx-2 text-3xl">My votes</h2>
 
 	<p class="text-sm">
-		<a href="/account" class="text-accent-text underline">
-			Back to your account
-		</a>
+		<a href="/account" class="text-accent-text underline"> Back to your account </a>
 	</p>
 
 	<hr class="my-2" />
@@ -51,7 +48,7 @@
 			Your votes couldn't be loaded. Try again in a moment.
 		</Card.Root>
 	{:else if data.votes.length > 0}
-		<p class="text-sm text-muted-foreground">
+		<p class="text-muted-foreground text-sm">
 			{data.voteCount.toLocaleString()} votes in all, newest first.
 		</p>
 
@@ -62,7 +59,7 @@
 						{group.query}
 					</h3>
 
-					<div class="divide-y divide-border border-y border-border">
+					<div class="divide-border border-border divide-y border-y">
 						{#each group.votes as vote (vote.url)}
 							<div class="flex items-start gap-3 py-3">
 								<div
@@ -81,14 +78,14 @@
 										href={vote.url}
 										target="_blank"
 										rel="noopener noreferrer"
-										class="font-medium text-accent-text underline decoration-transparent hover:decoration-current"
+										class="text-accent-text font-medium underline decoration-transparent hover:decoration-current"
 									>
 										{vote.title || vote.url}
 									</a>
 
-									{#if vote.description}
-										<p class="text-sm text-muted-foreground line-clamp-2">
-											{vote.description}
+									{#if vote.extract}
+										<p class="text-muted-foreground line-clamp-2 text-sm">
+											{vote.extract}
 										</p>
 									{/if}
 
@@ -96,7 +93,7 @@
 										href={vote.url}
 										target="_blank"
 										rel="noopener noreferrer"
-										class="truncate text-xs text-muted-foreground hover:underline"
+										class="text-muted-foreground truncate text-xs hover:underline"
 									>
 										{vote.url}
 									</a>
@@ -110,7 +107,7 @@
 												aria-label={`Delete your ${vote.vote_type} for ${vote.title || vote.url}`}
 												variant="ghost"
 												size="icon"
-												class="size-8 shrink-0 text-muted-foreground hover:text-destructive"
+												class="text-muted-foreground hover:text-destructive size-8 shrink-0"
 											>
 												<RiDeleteBin5Line class="size-4" />
 											</Button>

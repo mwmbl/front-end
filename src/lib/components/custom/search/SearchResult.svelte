@@ -6,10 +6,12 @@
 	import RiArrowDropRightLine from '~icons/ri/arrow-drop-right-line';
 
 	import VoteButtons from './VoteButtons.svelte';
+	import { segmentsToPlainText } from '$lib/highlight';
 
 	let {
 		result,
-		query
+		query,
+		allResults
 	}: {
 		result: {
 			title: Array<{ value: string; is_bold: boolean }>;
@@ -21,6 +23,14 @@
 				| undefined;
 		};
 		query?: string;
+		// The full result set shown for this query, in display order. Sent along with a vote so
+		// LTR/eval get the whole candidate list and ranking, not just the result that got a vote.
+		allResults: Array<{
+			title: Array<{ value: string; is_bold: boolean }>;
+			extract: Array<{ value: string; is_bold: boolean }>;
+			url: string;
+			source: string;
+		}>;
 	} = $props();
 
 	import { localStorageOptions } from '@/localStorageOptions.svelte';
@@ -44,9 +54,16 @@
 
 	let urlSegments = $derived(result.url.replace(/.*:\/\//, '').split('/'));
 
-	// Vote requests send the plain text, not the highlighted segments used for display.
-	let plainTitle = $derived(result.title.map((segment) => segment.value).join(''));
-	let plainDescription = $derived(result.extract.map((segment) => segment.value).join(''));
+	let plainTitle = $derived(segmentsToPlainText(result.title));
+	let plainExtract = $derived(segmentsToPlainText(result.extract));
+	let plainSearchResults = $derived(
+		allResults.map((other) => ({
+			url: other.url,
+			title: segmentsToPlainText(other.title),
+			extract: segmentsToPlainText(other.extract),
+			source: other.source
+		}))
+	);
 
 	let favicon = $derived.by(() => {
 		try {
@@ -122,7 +139,8 @@
 				url={result.url}
 				{query}
 				title={plainTitle}
-				description={plainDescription}
+				extract={plainExtract}
+				searchResults={plainSearchResults}
 				votes={result.votes}
 			/>
 		{/if}

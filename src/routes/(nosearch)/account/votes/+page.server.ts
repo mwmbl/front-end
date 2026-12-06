@@ -10,7 +10,7 @@ type Vote = {
 	vote_type: 'upvote' | 'downvote';
 	timestamp: string;
 	title: string;
-	description: string;
+	extract: string;
 };
 
 export const actions: Actions = {

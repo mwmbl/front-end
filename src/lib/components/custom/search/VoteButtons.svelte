@@ -8,13 +8,15 @@
 		url,
 		query,
 		title,
-		description,
+		extract,
+		searchResults,
 		votes
 	}: {
 		url: string;
 		query?: string;
 		title: string;
-		description: string;
+		extract: string;
+		searchResults: Array<{ url: string; title: string; extract: string; source: string }>;
 		votes:
 			| { upvotes: number; downvotes: number; user_vote: null | 'upvote' | 'downvote' }
 			| undefined;
@@ -32,7 +34,9 @@
 					url,
 					query,
 					title,
-					description,
+					extract,
+					// The server caps this at ten too, but there's no reason to send more than it'll keep.
+					search_results: searchResults.slice(0, 10),
 					vote_type: type
 				})
 			});

@@ -58,8 +58,11 @@
 			}
 		}
 
-		const res = await fetch(`/api/v1/platform/search-results/votes?query=${query}&url=${url}`, {
-			method: 'GET'
+		// This endpoint is POST-only and takes `urls` (plural), not query params: a GET here
+		// 405s, so the vote count silently never refreshes after casting or removing a vote.
+		const res = await fetch('/api/v1/platform/search-results/votes', {
+			method: 'POST',
+			body: JSON.stringify({ query, urls: [url] })
 		});
 		if (res.ok) {
 			const data = await res.json();

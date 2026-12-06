@@ -121,10 +121,10 @@
 			<h2 class="text-muted-foreground -mb-2 text-sm font-medium">Calculators on the web</h2>
 		{/if}
 		{#if wikipediaCard}
-			<WikipediaCard result={data.results[0]} query={data.query} />
+			<WikipediaCard result={data.results[0]} query={data.query} allResults={data.results} />
 		{/if}
 		{#each results as result}
-			<SearchResult {result} query={data.query} />
+			<SearchResult {result} query={data.query} allResults={data.results} />
 		{/each}
 		{#if data.searchFailed}
 			<div class="flex justify-center p-4">

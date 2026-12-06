@@ -9,6 +9,8 @@ type Vote = {
 	query: string;
 	vote_type: 'upvote' | 'downvote';
 	timestamp: string;
+	title: string;
+	extract: string;
 };
 
 export const actions: Actions = {

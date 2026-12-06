@@ -5,10 +5,12 @@
 	import { cn } from '$lib/utils';
 
 	import VoteButtons from './VoteButtons.svelte';
+	import { segmentsToPlainText } from '$lib/highlight';
 
 	let {
 		result,
-		query
+		query,
+		allResults
 	}: {
 		result: {
 			title: Array<{ value: string; is_bold: boolean }>;
@@ -20,6 +22,14 @@
 				| undefined;
 		};
 		query?: string;
+		// The full result set shown for this query, in display order. Sent along with a vote so
+		// LTR/eval get the whole candidate list and ranking, not just the result that got a vote.
+		allResults: Array<{
+			title: Array<{ value: string; is_bold: boolean }>;
+			extract: Array<{ value: string; is_bold: boolean }>;
+			url: string;
+			source: string;
+		}>;
 	} = $props();
 
 	import { localStorageOptions } from '@/localStorageOptions.svelte';
@@ -28,6 +38,17 @@
 	// Only reserve the vote-buttons column when they'll actually render, so the
 	// card doesn't keep a blank right-pad while the voting interface is hidden.
 	let showVotes = $derived(result.votes !== undefined && options.showVotingInterface);
+
+	let plainTitle = $derived(segmentsToPlainText(result.title));
+	let plainExtract = $derived(segmentsToPlainText(result.extract));
+	let plainSearchResults = $derived(
+		allResults.map((other) => ({
+			url: other.url,
+			title: segmentsToPlainText(other.title),
+			extract: segmentsToPlainText(other.extract),
+			source: other.source
+		}))
+	);
 
 	const wikipediaPage = $derived(result.url.replace('https://en.wikipedia.org/wiki/', ''));
 
@@ -118,7 +139,14 @@
 		</div>
 
 		{#if showVotes}
-			<VoteButtons url={result.url} {query} votes={result.votes} />
+			<VoteButtons
+				url={result.url}
+				{query}
+				title={plainTitle}
+				extract={plainExtract}
+				searchResults={plainSearchResults}
+				votes={result.votes}
+			/>
 		{/if}
 	</Card.Root>
 {/await}

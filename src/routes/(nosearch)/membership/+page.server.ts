@@ -1,7 +1,7 @@
 import type { Actions, PageServerLoad } from './$types';
 import { fail, redirect } from '@sveltejs/kit';
-import { API_BASE as API } from '$lib/api';
-import { fetchSeedSearchEnabled } from '$lib/seed-search';
+import { API_BASE as API } from '#lib/api.ts';
+import { fetchSeedSearchEnabled } from '#lib/seed-search.ts';
 
 export type MembershipTierId = 'sprout' | 'sapling' | 'canopy';
 
@@ -201,7 +201,9 @@ export const actions: Actions = {
 		if (embedOrigin) {
 			return { checkoutUrl: checkoutUrl as string };
 		}
-		redirect(303, checkoutUrl);
+		// Polar hosts the checkout page; this URL comes from our own backend's Polar API
+		// call, not user input, so broad external redirect is safe here.
+		redirect(303, checkoutUrl, { external: true });
 	},
 
 	change: async ({ request, cookies, locals }) => {

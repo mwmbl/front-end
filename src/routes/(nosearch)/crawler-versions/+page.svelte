@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import Button from '@/components/ui/button/button.svelte';
 	import * as Card from '@/components/ui/card';
 	import {
 		buildDatasets,
@@ -8,7 +7,7 @@
 		describeSpread,
 		resultsFor,
 		trend
-	} from '$lib/crawler-versions';
+	} from '#lib/crawler-versions.ts';
 
 	let { data } = $props();
 

@@ -1,4 +1,4 @@
-import { API_BASE } from '$lib/api';
+import { API_BASE } from '#lib/api.ts';
 
 export function decodeJwtPayload(token: string): Record<string, unknown> | null {
 	try {

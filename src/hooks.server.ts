@@ -1,7 +1,7 @@
-import type { Handle } from '@sveltejs/kit';
-import { API_BASE } from '$lib/api';
-import { clearAuthCookies, isPersistentLogin, setAuthCookies } from '$lib/server/auth-cookies';
-import { isExpired, refreshTokens } from '$lib/server/auth-tokens';
+import type { Handle } from '@sveltejs/kit/hooks';
+import { API_BASE } from '#lib/api.ts';
+import { clearAuthCookies, isPersistentLogin, setAuthCookies } from '#lib/server/auth-cookies.ts';
+import { isExpired, refreshTokens } from '#lib/server/auth-tokens.ts';
 
 const MWMBL_API_BASE_URL = API_BASE;
 const PROXY_PATH = '/api';

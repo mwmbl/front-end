@@ -10,7 +10,7 @@
 	import { ModeWatcher } from 'mode-watcher';
 
 	import { navigating } from '$app/state';
-	import VolunteerThankYou from '$lib/components/custom/notifications/VolunteerThankYou.svelte';
+	import VolunteerThankYou from '#lib/components/custom/notifications/VolunteerThankYou.svelte';
 
 	let { data, children } = $props();
 </script>
@@ -24,21 +24,29 @@
 	<meta property="og:url" content="https://mwmbl.org" />
 	<link rel="canonical" href="https://mwmbl.org" />
 	<meta property="og:locale" content="en_UK" />
-	
+
 	<meta property="og:image" content="https://mwmbl.org/logo.png" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta property="og:image:type" content="image/png" />
-	
-	
-	<meta name="description" content="Search the web on your terms. Mwmbl is an independent, open-source, non-profit search engine built for everyone. No ads, no tracking.">
-	<meta property="og:description" content="Search the web on your terms. Mwmbl is an independent, open-source, non-profit search engine built for everyone. No ads, no tracking.">
+
+	<meta
+		name="description"
+		content="Search the web on your terms. Mwmbl is an independent, open-source, non-profit search engine built for everyone. No ads, no tracking."
+	/>
+	<meta
+		property="og:description"
+		content="Search the web on your terms. Mwmbl is an independent, open-source, non-profit search engine built for everyone. No ads, no tracking."
+	/>
 	<meta property="og:determiner" content="the" />
 
 	<!-- Twitter-specific -->
-	<meta name="twitter:card" content="summary_large_image">
-	<meta name="twitter:title" content="Mwmbl – Independent Web Search">
-	<meta name="twitter:description" content="An open-source, non-profit search engine. No ads, no tracking, no profit.">
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="Mwmbl – Independent Web Search" />
+	<meta
+		name="twitter:description"
+		content="An open-source, non-profit search engine. No ads, no tracking, no profit."
+	/>
 </svelte:head>
 
 <ModeWatcher />

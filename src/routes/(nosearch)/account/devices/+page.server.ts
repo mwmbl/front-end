@@ -1,5 +1,5 @@
-import { API_BASE as API } from '$lib/api';
-import { loadProblem, type Device, type DeviceActivity, type LoadProblem } from '$lib/devices';
+import { API_BASE as API } from '#lib/api.ts';
+import { loadProblem, type Device, type DeviceActivity, type LoadProblem } from '#lib/devices.ts';
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 

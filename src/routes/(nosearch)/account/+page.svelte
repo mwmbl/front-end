@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { Button } from '@/components/ui/button';
 	import * as Card from '@/components/ui/card';
 	import { Input } from '@/components/ui/input';
 	import { Label } from '@/components/ui/label';
 	import * as Tabs from '@/components/ui/tabs';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
 	import BottomLinks from '@/components/custom/brand/BottomLinks.svelte';
 
 	import RiDeleteBin5Line from '~icons/ri/delete-bin-5-line';
@@ -87,8 +87,10 @@
 			</Tabs.List>
 			<Tabs.Content value="Log in">
 				<div class="text-unemphasized-2 mb-2">Log in to an existing account.</div>
+
 				<form method="post" action="?/login" class="flex flex-col gap-2">
-					<input type="hidden" name="next" value={$page.url.searchParams.get('next') ?? ''} />
+					<input type="hidden" name="next" value={page.url.searchParams.get('next') ?? ''} />
+
 					<Input
 						required
 						type="text"
@@ -128,7 +130,9 @@
 						placeholder="Username"
 						autocomplete="username"
 					/>
+
 					<Input required type="text" name="email" placeholder="Email" autocomplete="email" />
+
 					<Input
 						required
 						type="password"
@@ -224,6 +228,7 @@
 							Copied to clipboard
 						{/if}
 					</Button>
+
 					<Button variant="ghost" onclick={() => (displayedNewKey = null)}>Dismiss</Button>
 				</div>
 			</Card.Root>

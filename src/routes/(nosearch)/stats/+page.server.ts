@@ -1,4 +1,4 @@
-import { API_BASE } from '$lib/api';
+import { API_BASE } from '#lib/api.ts';
 import type { PageServerLoad } from './$types';
 
 function indexChanges(values: number[]): (number | null)[] {

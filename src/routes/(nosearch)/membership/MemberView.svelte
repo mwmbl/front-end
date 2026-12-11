@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import { enhance, type SubmitFunction } from '$app/forms';
 	import { Button } from '@/components/ui/button';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
 
 	import RiDiscordLine from '~icons/ri/discord-line';
 	import RiGlobalLine from '~icons/ri/global-line';
@@ -223,10 +222,9 @@
 			<Button
 				variant="link"
 				class="text-unemphasized-2 font-medium underline"
-				onclick={() => (cancelOpen = true)}
+				onclick={() => (cancelOpen = true)}>Cancel membership</Button
 			>
-				Cancel membership
-			</Button>
+
 			{#if periodEnd}
 				<span class="text-unemphasized-2 text-sm">You'll keep your perks until {periodEnd}.</span>
 			{/if}

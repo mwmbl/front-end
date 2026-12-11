@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { Switch } from '$lib/components/ui/switch';
-	import { Label } from '$lib/components/ui/label';
+	import { Switch } from '#lib/components/ui/switch/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
 	import { Skeleton } from '@/components/ui/skeleton';
 	import { localStorageOptions } from '@/localStorageOptions.svelte';
 	import { Button } from '@/components/ui/button';

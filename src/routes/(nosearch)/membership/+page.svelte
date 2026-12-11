@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { mode } from 'mode-watcher';
 	import { Button } from '@/components/ui/button';
@@ -41,11 +41,11 @@
 		let attempts = 0;
 		const poll = setInterval(async () => {
 			attempts++;
-			await invalidateAll();
+			await refreshAll();
 			if (data.membership || attempts >= 10) {
 				clearInterval(poll);
 				waitingForWebhook = false;
-				if (data.membership) goto('/membership', { replaceState: true, invalidateAll: false });
+				if (data.membership) goto('/membership', { replace: true, refreshAll: false });
 			}
 		}, 2000);
 		return () => clearInterval(poll);

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import * as Card from '$lib/components/ui/card';
+	import * as Card from '#lib/components/ui/card/index.ts';
 
 	import {
 		formatDay,
@@ -8,7 +8,7 @@
 		weatherIcon,
 		type Forecast,
 		type TemperatureUnit
-	} from '$lib/widgets';
+	} from '#lib/widgets.ts';
 	import WeatherIcon from './WeatherIcon.svelte';
 	import WidgetFooter from './WidgetFooter.svelte';
 

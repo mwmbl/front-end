@@ -2,7 +2,7 @@
 	import RiGalleryLine from '~icons/ri/gallery-line';
 	import RiArrowUpSLine from '~icons/ri/arrow-up-s-line';
 
-	import { stripRows, type StripImage } from '$lib/image-strip';
+	import { stripRows, type StripImage } from '#lib/image-strip.ts';
 
 	let {
 		images,

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { describeMonths, wholeMonthsBetween } from '$lib/member-duration';
-	import { onThemeChange, themeColor } from '$lib/chart-theme';
+	import { describeMonths, wholeMonthsBetween } from '#lib/member-duration.ts';
+	import { onThemeChange, themeColor } from '#lib/chart-theme.ts';
 	import PageContainer from '@/components/custom/layout/PageContainer.svelte';
 	import PageHeader from '@/components/custom/layout/PageHeader.svelte';
 

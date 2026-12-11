@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { Input } from '@/components/ui/input';
 	import { Button } from '@/components/ui/button';
-	import * as Card from '$lib/components/ui/card';
+	import * as Card from '#lib/components/ui/card/index.ts';
 
-	import { API_BASE } from '$lib/api';
+	import { API_BASE } from '#lib/api.ts';
 	import RiSearchLine from '~icons/ri/search-line';
 	import PhArrowSquareOutFill from '~icons/ph/arrow-square-out-fill';
 	import RiCloseFill from '~icons/ri/close-fill';

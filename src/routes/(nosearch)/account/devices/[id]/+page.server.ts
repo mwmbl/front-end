@@ -1,4 +1,4 @@
-import { API_BASE as API } from '$lib/api';
+import { API_BASE as API } from '#lib/api.ts';
 import {
 	errorsForDevice,
 	loadProblem,
@@ -6,7 +6,7 @@ import {
 	type Device,
 	type DeviceActivity,
 	type LoadProblem
-} from '$lib/devices';
+} from '#lib/devices.ts';
 import { error, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 

@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
-import { API_BASE } from '$lib/api';
-import { parseDumps } from '$lib/dumps';
+import { API_BASE } from '#lib/api.ts';
+import { parseDumps } from '#lib/dumps.ts';
 
 export const load: PageServerLoad = async ({ fetch }) => {
 	try {

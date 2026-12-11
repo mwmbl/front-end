@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { API_BASE } from '$lib/api';
+	import { API_BASE } from '#lib/api.ts';
 	import {
 		parseForecast,
 		parseWidgetValues,
@@ -8,7 +8,7 @@
 		type Forecast,
 		type WidgetStub,
 		type WidgetValues
-	} from '$lib/widgets';
+	} from '#lib/widgets.ts';
 	import FieldsCard from './FieldsCard.svelte';
 	import ForecastCard from './ForecastCard.svelte';
 

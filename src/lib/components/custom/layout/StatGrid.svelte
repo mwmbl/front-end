@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { cn } from '$lib/utils';
+	import { cn } from '#lib/utils.ts';
 
 	// A row of figures in one bordered panel, cells split by hairlines. Holds `Stat`s; pass the
 	// column count for each breakpoint in `class`.

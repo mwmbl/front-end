@@ -1,5 +1,5 @@
 import { error, json } from '@sveltejs/kit';
-import { fetchSeedCrawl } from '$lib/seed-crawl';
+import { fetchSeedCrawl } from '#lib/seed-crawl.ts';
 
 // The search page's seed crawl panel polls this rather than the API, which needs the
 // access token from the httpOnly cookie.

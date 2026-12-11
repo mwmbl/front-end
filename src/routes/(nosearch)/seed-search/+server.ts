@@ -1,5 +1,5 @@
 import { error, json } from '@sveltejs/kit';
-import { saveSeedSearchPreference } from '$lib/seed-search';
+import { saveSeedSearchPreference } from '#lib/seed-search.ts';
 
 export async function POST({ request, cookies, locals }) {
 	if (locals.loginStatus !== 'assumeLoggedIn') {

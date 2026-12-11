@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { Switch } from '@/components/ui/switch';
 
 	import RiSearchLine from '~icons/ri/search-line';
@@ -38,7 +38,7 @@
 				body: JSON.stringify({ enabled: value })
 			});
 			if (!res.ok) seedSearchOn = !value;
-			await invalidateAll();
+			await refreshAll();
 		} catch (err) {
 			console.log('Saving Seed Search setting failed: ', err);
 			seedSearchOn = !value;

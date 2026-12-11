@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
-import { API_BASE } from '$lib/api';
-import { API_ROOT, QUEUE_PAGE_SIZE, type ModerationQueue } from '$lib/moderation';
+import { API_BASE } from '#lib/api.ts';
+import { API_ROOT, QUEUE_PAGE_SIZE, type ModerationQueue } from '#lib/moderation.ts';
 
 /**
  * There is no API field saying whether a user may moderate, and this app has no

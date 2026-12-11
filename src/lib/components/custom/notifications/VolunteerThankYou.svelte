@@ -8,7 +8,7 @@
 		VOLUNTEER_TIERS,
 		type MonthContribution,
 		type UserNotification
-	} from '$lib/notifications';
+	} from '#lib/notifications.ts';
 
 	let open = $state(false);
 	let granted = $state<UserNotification[]>([]);

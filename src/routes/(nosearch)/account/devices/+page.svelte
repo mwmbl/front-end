@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Card from '@/components/ui/card';
-	import { deviceName } from '$lib/devices';
-	import { relativeTime } from '$lib/time';
+	import { deviceName } from '#lib/devices.ts';
+	import { relativeTime } from '#lib/time.ts';
 
 	const { data } = $props();
 </script>

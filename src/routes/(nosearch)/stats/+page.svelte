@@ -7,10 +7,10 @@
 	import PageSection from '@/components/custom/layout/PageSection.svelte';
 	import StatGrid from '@/components/custom/layout/StatGrid.svelte';
 	import Stat from '@/components/custom/layout/Stat.svelte';
-	import { onThemeChange, themeColor } from '$lib/chart-theme';
+	import { onThemeChange, themeColor } from '#lib/chart-theme.ts';
 	import type { PageData } from './$types';
 	import { onMount } from 'svelte';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import type { Chart, TooltipItem } from 'chart.js';
 
 	let { data }: { data: PageData } = $props();
@@ -30,12 +30,19 @@
 
 	const metricNotes = [
 		['Active Crawlers', 'Unique crawler users who submitted results on each day.'],
+
 		['Results Indexed', 'Number of search results added to the index each day.'],
+
 		['Users Registered', 'New user accounts registered each week (weeks start on Monday).'],
+
 		['Top Contributors', 'All-time leaderboard of crawlers by total results submitted.'],
+
 		['Dataset Queries', 'Autocomplete queries collected from the Firefox extension.'],
+
 		['Dataset Results', 'Search results returned for dataset queries.'],
+
 		['Index Growth', 'Pages, domains, and index entries in the search index over time.'],
+
 		[
 			'Seed Searches',
 			"Searches made with Seed Search on, and the new pages and sites they brought in. Shown as all-time totals; we don't keep these per day."

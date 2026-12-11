@@ -1,5 +1,5 @@
 import type { Actions } from './$types';
-import { API_BASE as API } from '$lib/api';
+import { API_BASE as API } from '#lib/api.ts';
 
 export const actions: Actions = {
 	// A button press rather than on load, so mail scanners that open links can't confirm.

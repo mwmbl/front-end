@@ -14,7 +14,10 @@
 	let open = $state(false);
 
 	import { onNavigate } from '$app/navigation';
-	onNavigate(() => {
+
+	onNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		open = false;
 	});
 

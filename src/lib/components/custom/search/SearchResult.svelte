@@ -1,12 +1,12 @@
 <script lang="ts">
-	import * as Card from '$lib/components/ui/card';
+	import * as Card from '#lib/components/ui/card/index.ts';
 
 	import RiLockFill from '~icons/ri/lock-fill';
 	import RiLockUnlockFill from '~icons/ri/lock-unlock-fill';
 	import RiArrowDropRightLine from '~icons/ri/arrow-drop-right-line';
 
 	import VoteButtons from './VoteButtons.svelte';
-	import { segmentsToPlainText } from '$lib/highlight';
+	import { segmentsToPlainText } from '#lib/highlight.ts';
 
 	let {
 		result,
@@ -34,7 +34,7 @@
 	} = $props();
 
 	import { localStorageOptions } from '@/localStorageOptions.svelte';
-	import { cn, faviconUrl } from '$lib/utils';
+	import { cn, faviconUrl } from '#lib/utils.ts';
 	let { options } = localStorageOptions;
 
 	// Only reserve the vote-buttons column when they'll actually render, so the

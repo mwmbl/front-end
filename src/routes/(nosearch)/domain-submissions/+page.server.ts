@@ -1,7 +1,6 @@
-
 import type { Actions, Cookies } from '@sveltejs/kit';
-import { API_BASE } from '$lib/api';
-import { API_ROOT } from '$lib/moderation';
+import { API_BASE } from '#lib/api.ts';
+import { API_ROOT } from '#lib/moderation.ts';
 
 const pageSize = 500;
 
@@ -34,9 +33,7 @@ async function moderationPending(cookies: Cookies): Promise<number | null> {
 
 export async function load({ fetch, url, locals, cookies }) {
 	const requestedPage = Number(url.searchParams.get('page') ?? 0);
-	const page = Number.isInteger(requestedPage) && requestedPage >= 0
-		? requestedPage
-		: 0;
+	const page = Number.isInteger(requestedPage) && requestedPage >= 0 ? requestedPage : 0;
 
 	const statusFilter = url.searchParams.get('status') ?? 'any';
 
@@ -52,12 +49,8 @@ export async function load({ fetch, url, locals, cookies }) {
 	}
 
 	const [response, moderatorPending] = await Promise.all([
-		fetch(
-			`${API_BASE}/api/v1/platform/domain-submissions?${params.toString()}`
-		),
-		locals.loginStatus === 'assumeLoggedIn'
-			? moderationPending(cookies)
-			: Promise.resolve(null)
+		fetch(`${API_BASE}/api/v1/platform/domain-submissions?${params.toString()}`),
+		locals.loginStatus === 'assumeLoggedIn' ? moderationPending(cookies) : Promise.resolve(null)
 	]);
 
 	const submissions: SubmissionsResult = await response.json();

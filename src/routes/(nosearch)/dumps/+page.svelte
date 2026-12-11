@@ -8,7 +8,7 @@
 	import PageSection from '@/components/custom/layout/PageSection.svelte';
 	import StatGrid from '@/components/custom/layout/StatGrid.svelte';
 	import Stat from '@/components/custom/layout/Stat.svelte';
-	import { fileName, formatBytes, formatDuration, licenseLabel } from '$lib/dumps';
+	import { fileName, formatBytes, formatDuration, licenseLabel } from '#lib/dumps.ts';
 
 	let { data } = $props();
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { buttonVariants } from '@/components/ui/button';
-	import { cn } from '$lib/utils';
+	import { cn } from '#lib/utils.ts';
 
 	// A whole-box call to action: a link when given href, otherwise a button.
 	let {

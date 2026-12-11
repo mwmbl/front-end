@@ -1,7 +1,7 @@
 <script lang="ts">
-	import * as Card from '$lib/components/ui/card';
+	import * as Card from '#lib/components/ui/card/index.ts';
 
-	import { formatValue, type WidgetValues } from '$lib/widgets';
+	import { formatValue, type WidgetValues } from '#lib/widgets.ts';
 	import WidgetFooter from './WidgetFooter.svelte';
 
 	// `values` is null while they load: the title and source come with the search results.

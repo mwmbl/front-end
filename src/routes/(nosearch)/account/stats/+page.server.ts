@@ -1,5 +1,5 @@
-import { API_BASE } from '$lib/api';
-import { decodeJwtPayload } from '$lib/server/auth-tokens';
+import { API_BASE } from '#lib/api.ts';
+import { decodeJwtPayload } from '#lib/server/auth-tokens.ts';
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import * as Card from '$lib/components/ui/card';
-	import { Button } from '$lib/components/ui/button';
+	import * as Card from '#lib/components/ui/card/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
 	import RiCalculatorLine from '~icons/ri/calculator-line';
 	import RiFileCopyLine from '~icons/ri/file-copy-line';
 	import RiCheckLine from '~icons/ri/check-line';
 
-	import type { CalculationWidget } from '$lib/widgets';
+	import type { CalculationWidget } from '#lib/widgets.ts';
 
 	let { widget }: { widget: CalculationWidget } = $props();
 

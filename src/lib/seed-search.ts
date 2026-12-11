@@ -1,5 +1,5 @@
 import type { Cookies } from '@sveltejs/kit';
-import { API_BASE } from '$lib/api';
+import { API_BASE } from '#lib/api.ts';
 
 // Before the preference was stored on the account, opting in set this cookie (named before the
 // rename from Combined Search). It's copied to the account once, then deleted.

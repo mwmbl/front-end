@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Widget } from '$lib/widgets';
+	import type { Widget } from '#lib/widgets.ts';
 	import CalculationCard from './CalculationCard.svelte';
 	import ProviderWidget from './ProviderWidget.svelte';
 

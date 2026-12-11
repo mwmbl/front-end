@@ -9,11 +9,11 @@
 	import RiShieldUserLine from '~icons/ri/shield-user-line';
 
 	import type { SubmissionsResult } from './+page.server.js';
-	import { API_BASE } from '$lib/api';
+	import { API_BASE } from '#lib/api.ts';
 	import SignInButton from '@/components/custom/menu/SignInButton.svelte';
 
 	import * as Card from '@/components/ui/card';
-	import * as Select from '$lib/components/ui/select';
+	import * as Select from '#lib/components/ui/select/index.ts';
 
 	let { data } = $props();
 

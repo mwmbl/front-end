@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { cn } from '$lib/utils.js';
-	import type { PillStatus } from '$lib/moderation';
+	import { cn } from '#lib/utils.js';
+	import type { PillStatus } from '#lib/moderation.ts';
 
 	// Muted throughout, as in the design: the dot carries the meaning, not a whole coloured
 	// pill. Approved and rejected have to be distinguishable without relying on the colour.

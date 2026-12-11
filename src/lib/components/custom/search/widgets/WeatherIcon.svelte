@@ -17,7 +17,7 @@
 	import NotAvailable from '~icons/meteocons/not-available-fill';
 	import Wind from '~icons/meteocons/wind-fill';
 
-	import type { WeatherIcon } from '$lib/widgets';
+	import type { WeatherIcon } from '#lib/widgets.ts';
 
 	let { icon, class: className = '' }: { icon: WeatherIcon | 'wind'; class?: string } = $props();
 

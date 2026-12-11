@@ -1,7 +1,7 @@
 <script lang="ts">
 	import RiSeedlingLine from '~icons/ri/seedling-line';
 	import RiCloseLine from '~icons/ri/close-line';
-	import { faviconUrl } from '$lib/utils';
+	import { faviconUrl } from '#lib/utils.ts';
 	import {
 		FIND_SCORE,
 		isFind,
@@ -9,7 +9,7 @@
 		type SeedCrawl,
 		type SeedCrawlAttempt,
 		type SeedCrawlDomain
-	} from '$lib/seed-crawl';
+	} from '#lib/seed-crawl.ts';
 
 	let {
 		query,

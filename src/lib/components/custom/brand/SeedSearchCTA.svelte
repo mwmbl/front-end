@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import PromoCard from './PromoCard.svelte';
 
 	let { loginStatus }: { loginStatus: string } = $props();
@@ -27,7 +27,7 @@
 				body: JSON.stringify({ enabled: true })
 			});
 			if (!res.ok) failed = true;
-			await invalidateAll();
+			await refreshAll();
 		} catch (err) {
 			console.log('Turning on Seed Search failed: ', err);
 			failed = true;

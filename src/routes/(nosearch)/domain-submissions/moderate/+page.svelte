@@ -38,8 +38,8 @@
 		type ModerationQueue,
 		type QueueItem,
 		type RejectionReason
-	} from '$lib/moderation';
-	import { relativeTime } from '$lib/time';
+	} from '#lib/moderation.ts';
+	import { relativeTime } from '#lib/time.ts';
 	import {
 		NEW_SESSION,
 		current as sessionCurrent,
@@ -51,7 +51,7 @@
 		upcoming as sessionUpcoming,
 		type DecisionAction,
 		type Session
-	} from '$lib/moderation-session';
+	} from '#lib/moderation-session.ts';
 	import {
 		ARRIVING,
 		flightCss,
@@ -61,7 +61,7 @@
 		riseFlight,
 		type MoveKind,
 		type Rect
-	} from '$lib/moderation-motion';
+	} from '#lib/moderation-motion.ts';
 
 	let { data } = $props();
 

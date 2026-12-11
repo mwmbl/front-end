@@ -1,4 +1,4 @@
-import { API_BASE as API } from '$lib/api';
+import { API_BASE as API } from '#lib/api.ts';
 import { redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 

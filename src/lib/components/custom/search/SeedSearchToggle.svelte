@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { Switch } from '@/components/ui/switch';
 	import { Label } from '@/components/ui/label';
 
@@ -44,7 +44,7 @@
 				body: JSON.stringify({ enabled: value })
 			});
 			if (!res.ok) checked = !value;
-			await invalidateAll();
+			await refreshAll();
 		} catch (err) {
 			console.log('Saving Seed Search setting failed: ', err);
 			checked = !value;

@@ -1,4 +1,4 @@
-import { API_BASE } from '$lib/api';
+import { API_BASE } from '#lib/api.ts';
 
 // A seed crawl: Seed Search with crawl=true crawls the EUSP results the index lacked, and the
 // pages they link to on the same sites, in the background. See mwmbl.indexer.seed_crawl.

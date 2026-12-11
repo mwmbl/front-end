@@ -1,20 +1,20 @@
 // add the ranker to dependencies to use wasm ranker ("ranker": "file:./pkg/" when testing)
-import { API_BASE } from '$lib/api';
-import { hitToResult, type SearchHit } from '$lib/highlight';
+import { API_BASE } from '#lib/api.ts';
+import { hitToResult, type SearchHit } from '#lib/highlight.ts';
 import {
 	DEFAULT_DISPLAY_COUNT,
 	parseDisplayCount,
 	parseImages,
 	type StripImage
-} from '$lib/image-strip';
-import { fetchHasMembership, seedSearchState } from '$lib/seed-search';
-import { parseWidgets, type Widget } from '$lib/widgets';
+} from '#lib/image-strip.ts';
+import { fetchHasMembership, seedSearchState } from '#lib/seed-search.ts';
+import { parseWidgets, type Widget } from '#lib/widgets.ts';
 import {
 	fetchSeedCrawl,
 	type SeedCrawl,
 	type SeedCrawlAttempt,
 	type SeedCrawlOutcome
-} from '$lib/seed-crawl';
+} from '#lib/seed-crawl.ts';
 
 // uncomment to use wasm ranker
 // export const ssr = false;

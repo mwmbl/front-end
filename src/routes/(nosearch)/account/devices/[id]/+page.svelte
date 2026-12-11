@@ -4,9 +4,9 @@
 	import * as Card from '@/components/ui/card';
 	import { Input } from '@/components/ui/input';
 	import { Label } from '@/components/ui/label';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { deviceName } from '$lib/devices';
-	import { relativeTime } from '$lib/time';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
+	import { deviceName } from '#lib/devices.ts';
+	import { relativeTime } from '#lib/time.ts';
 
 	const { data, form } = $props();
 

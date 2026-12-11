@@ -2,7 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { Button } from '@/components/ui/button';
 	import * as Card from '@/components/ui/card';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.ts';
 
 	import RiArrowUpSLine from '~icons/ri/arrow-up-s-line';
 	import RiArrowDownSLine from '~icons/ri/arrow-down-s-line';

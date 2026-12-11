@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { cn } from '$lib/utils';
+	import { cn } from '#lib/utils.ts';
 
 	// The column every info page sits in: centred, readable width, generous gaps between sections.
 	let { class: className, children, ...rest }: HTMLAttributes<HTMLElement> = $props();

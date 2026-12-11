@@ -1,11 +1,11 @@
 <script lang="ts">
-	import * as Card from '$lib/components/ui/card';
+	import * as Card from '#lib/components/ui/card/index.ts';
 	import MdiWikipedia from '~icons/mdi/wikipedia';
 	import RiArrowDownWideFill from '~icons/ri/arrow-down-wide-fill';
-	import { cn } from '$lib/utils';
+	import { cn } from '#lib/utils.ts';
 
 	import VoteButtons from './VoteButtons.svelte';
-	import { segmentsToPlainText } from '$lib/highlight';
+	import { segmentsToPlainText } from '#lib/highlight.ts';
 
 	let {
 		result,

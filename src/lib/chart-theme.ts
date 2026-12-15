@@ -3,23 +3,24 @@
 // current theme; rebuild a chart after the theme changes.
 
 let probe: HTMLSpanElement | null = null;
-let pixel: CanvasRenderingContext2D | null = null;
+
+const clampByte = (channel: number) => Math.min(255, Math.max(0, Math.round(channel)));
 
 /** The token as an `rgba()` string, with its alpha scaled by `alpha`. */
 export function themeColor(token: string, alpha = 1): string {
 	probe ??= Object.assign(document.createElement('span'), { hidden: true });
 	if (!probe.isConnected) document.body.append(probe);
-	probe.style.color = `var(${token})`;
+	// Mixing in sRGB makes the browser convert oklch() and friends for us, and scale the alpha.
+	// Reading the colour back from a canvas instead is blocked by privacy.resistFingerprinting.
+	probe.style.color = `color-mix(in srgb, var(${token}) ${alpha * 100}%, transparent)`;
 	const css = getComputedStyle(probe).color;
 
-	// Paint it to get plain sRGB: the computed value may be oklch() or another modern syntax.
-	pixel ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-	if (!pixel) return css;
-	pixel.clearRect(0, 0, 1, 1);
-	pixel.fillStyle = css;
-	pixel.fillRect(0, 0, 1, 1);
-	const [r, g, b, a] = pixel.getImageData(0, 0, 1, 1).data;
-	return `rgba(${r}, ${g}, ${b}, ${+((a / 255) * alpha).toFixed(3)})`;
+	// Computed as `color(srgb 0.1 0.2 0.3 / 0.5)` (channels 0-1) or `rgb(26 51 77 / 0.5)` (0-255).
+	const channels = css.match(/-?\d*\.?\d+(?:e-?\d+)?/g)!.map(Number);
+	const scale = css.startsWith('color(') ? 255 : 1;
+	const [r, g, b] = channels.slice(0, 3).map((channel) => clampByte(channel * scale));
+	const a = channels[3] ?? 1;
+	return `rgba(${r}, ${g}, ${b}, ${+a.toFixed(3)})`;
 }
 
 /** Call `redraw` whenever the light/dark theme changes; returns a function that stops watching. */

@@ -33,6 +33,7 @@
 			<img src="/mwmbl-text.svg" alt="" class="h-6 dark:invert" />
 		</a>
 		<div class="hidden md:contents">
+			<Button variant="link" href="/domain-submissions" class="px-2">Submit Domain</Button>
 			<Button variant="link" href="/membership" class="px-2">Membership</Button>
 			<Button variant="link" href="/stats" class="px-2">Statistics</Button>
 			<Button variant="link" href="/dumps" class="px-2">Index dumps</Button>

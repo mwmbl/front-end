@@ -254,7 +254,7 @@
 				<canvas bind:this={canvas} class="h-full w-full"></canvas>
 			</div>
 			<table class="sr-only">
-				<caption>Results returned per day</caption>
+				<caption class="sr-only">Results returned per day</caption>
 				<thead>
 					<tr>
 						<th scope="col">Date</th>

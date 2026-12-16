@@ -270,9 +270,6 @@
 					{/each}
 				</tbody>
 			</table>
-			<p class="text-xs">
-				Counted from when this feature was added; earlier results are not included.
-			</p>
 		{:else}
 			<p class="text-sm">Statistics for this device are not available right now.</p>
 		{/if}

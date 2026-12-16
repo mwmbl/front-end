@@ -8,6 +8,7 @@
 		{ label: 'Source Code', href: 'https://github.com/mwmbl' },
 		{ label: 'Book', href: 'https://book.mwmbl.org/' },
 		{ label: 'Blog', href: 'https://blog.mwmbl.org/' },
+		{ label: 'Matrix', href: 'https://matrix.to/#/#mwmbl:matrix.org' },
 		{ label: 'YouTube', href: 'https://www.youtube.com/@mwmbl' },
 		{ label: 'Privacy Policy', href: '/privacy' },
 		{ label: 'Terms & Conditions', href: '/terms' }

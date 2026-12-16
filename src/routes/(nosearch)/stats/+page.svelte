@@ -28,6 +28,13 @@
 		return days > 0 ? formatNumber(Math.round(total / days)) : '0';
 	}
 
+	// Average over days with activity only; days with no data are skipped
+	function chartAverage(values: number[]): string {
+		const active = values.filter((v) => v > 0);
+		const total = active.reduce((sum, v) => sum + v, 0);
+		return active.length > 0 ? formatNumber(Math.round(total / active.length)) : '0';
+	}
+
 	const metricNotes = [
 		['Active Crawlers', 'Unique crawler users who submitted results on each day.'],
 
@@ -589,7 +596,7 @@
 					<Stat label="Total Results Indexed" value={formatNumber(data.totals.resultsIndexed)}>
 						{#snippet note()}Results submitted by crawlers{/snippet}
 					</Stat>
-					<Stat label="Avg Crawlers/Day" value={dailyAverage(data.totals.usersCrawled)}>
+					<Stat label="Avg Crawlers/Day" value={chartAverage(data.chartData.usersCrawled)}>
 						{#snippet note()}Average daily active crawlers{/snippet}
 					</Stat>
 					<Stat label="Avg Results/Day" value={dailyAverage(data.totals.resultsIndexed)}>

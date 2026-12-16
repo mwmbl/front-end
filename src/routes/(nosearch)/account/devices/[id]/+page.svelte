@@ -276,31 +276,5 @@
 		{:else}
 			<p class="text-sm">Statistics for this device are not available right now.</p>
 		{/if}
-
-		<h3 class="mt-4 text-xl">Recent errors</h3>
-		<p class="text-sm">
-			Errors this crawler hit and recovered from, newest first. Each distinct error is reported at
-			most once an hour.
-		</p>
-		{#if data.errorsFailed}
-			<Card.Root role="alert" class="p-4 outline-red-100 outline-solid dark:outline-red-900">
-				Errors could not be loaded. Try again shortly.
-			</Card.Root>
-		{:else if data.errors.length === 0}
-			<p class="text-sm">No errors reported.</p>
-		{:else}
-			<ul class="flex flex-col gap-2">
-				{#each data.errors as error (error.id)}
-					<li class="bg-muted flex flex-col gap-1 p-4">
-						<span class="font-medium break-all">{error.exception_type}</span>
-						<span class="font-mono text-sm break-words whitespace-pre-wrap">{error.message}</span>
-						<span class="font-mono text-xs break-all">{error.location}</span>
-						<span class="text-xs">
-							{relativeTime(error.created_at)} · {error.context} · version {error.crawler_version}
-						</span>
-					</li>
-				{/each}
-			</ul>
-		{/if}
 	{/if}
 </main>

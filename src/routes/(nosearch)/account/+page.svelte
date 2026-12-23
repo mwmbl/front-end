@@ -386,15 +386,7 @@
 		<h2 class="text-xl">My stats</h2>
 		<p class="text-sm">
 			Check out <a href="/account/stats" class="text-accent-text underline">your stats here</a> -- how
-			many pages you've helped index and how your Seed Searches are doing.
-		</p>
-
-		<hr class="my-4" />
-
-		<h3 class="text-xl">Devices</h3>
-		<p class="text-sm">
-			See <a href="/account/devices" class="text-accent-text underline">your devices</a> and any recent
-			errors from your crawlers.
+			many pages you've helped index, how your Seed Searches are doing, and your devices.
 		</p>
 
 		<hr class="my-4" />

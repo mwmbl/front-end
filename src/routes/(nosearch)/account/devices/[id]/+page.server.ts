@@ -56,7 +56,7 @@ export const actions: Actions = {
 			return { success: false, error: 'Failed to remove device.' };
 		}
 
-		throw redirect(303, '/account/devices');
+		throw redirect(303, '/account/stats');
 	}
 };
 

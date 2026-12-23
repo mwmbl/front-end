@@ -2,8 +2,11 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { describeMonths, wholeMonthsBetween } from '#lib/member-duration.ts';
 	import { onThemeChange, themeColor } from '#lib/chart-theme.ts';
+	import { deviceName } from '#lib/devices.ts';
+	import { relativeTime } from '#lib/time.ts';
 	import PageContainer from '@/components/custom/layout/PageContainer.svelte';
 	import PageHeader from '@/components/custom/layout/PageHeader.svelte';
+	import * as Card from '@/components/ui/card';
 
 	export let data;
 
@@ -169,6 +172,58 @@
 					{/each}
 				</tbody>
 			</table>
+		</div>
+
+		<div class="bg-card mt-8 rounded-2xl border p-6">
+			<h2 class="text-unemphasized-2 mb-4 text-lg font-medium">Devices</h2>
+			{#if data.devicesProblem}
+				<Card.Root role="alert" class="p-4 outline-red-100 outline-solid dark:outline-red-900">
+					{#if data.devicesProblem === 'unverified'}
+						Devices need a verified email address. Verify yours above, then come back.
+					{:else}
+						Your devices could not be loaded. Try again shortly.
+					{/if}
+				</Card.Root>
+			{:else if data.devices.length === 0}
+				<p class="text-sm">No devices yet. A device appears once a crawler submits results.</p>
+			{:else}
+				<div class="overflow-x-auto">
+					<table class="w-full min-w-[40rem] border-collapse text-left tabular-nums">
+						<thead class="bg-muted">
+							<tr>
+								<th class="px-4 py-3">Device name</th>
+								<th class="px-4 py-3">Version</th>
+								<th class="px-4 py-3">Last seen</th>
+								<th class="px-4 py-3 text-right">Last 24 hours</th>
+								<th class="px-4 py-3 text-right">Results indexed</th>
+							</tr>
+						</thead>
+						<tbody>
+							{#each data.devices as device (device.id)}
+								{@const activity = data.activityByDevice[device.id]}
+								<tr class="border-b">
+									<td class="px-4 py-3 break-all">
+										<a href={`/account/devices/${device.id}`} class="text-accent-text underline">
+											{deviceName(device)}
+										</a>
+									</td>
+									<td class="px-4 py-3">{device.crawler_version ?? '–'}</td>
+									<td class="px-4 py-3">{relativeTime(device.last_seen)}</td>
+									<td class="px-4 py-3 text-right">
+										{activity ? activity.results_last_24h.toLocaleString() : '–'}
+									</td>
+									<td class="px-4 py-3 text-right">
+										{activity ? activity.results_total.toLocaleString() : '–'}
+									</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+				<p class="text-unemphasized-2 mt-2 text-xs">
+					Counted from when this feature was added; earlier results are not included.
+				</p>
+			{/if}
 		</div>
 	</div>
 </PageContainer>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 	import * as Card from '@/components/ui/card';
 	import { Button } from '@/components/ui/button';
 	import PageContainer from '@/components/custom/layout/PageContainer.svelte';
@@ -8,6 +7,13 @@
 	import StatGrid from '@/components/custom/layout/StatGrid.svelte';
 	import Stat from '@/components/custom/layout/Stat.svelte';
 	import { onThemeChange, themeColor } from '#lib/chart-theme.ts';
+	import {
+		buildDatasets,
+		buildLegend,
+		describeSpread,
+		resultsFor,
+		trend
+	} from '#lib/crawler-versions.ts';
 	import type { PageData } from './$types';
 	import { onMount } from 'svelte';
 	import { browser } from '$app/env';
@@ -15,8 +21,24 @@
 
 	let { data }: { data: PageData } = $props();
 
-	let activeTab = $state('charts');
 	let showAllLeaderboard = $state(false);
+
+	const crawlerVersionsSpread = $derived(
+		data.crawlerVersions.access === 'ok' ? data.crawlerVersions.spread : null
+	);
+	const crawlerVersionsLegend = $derived(
+		crawlerVersionsSpread ? buildLegend(crawlerVersionsSpread) : []
+	);
+	const crawlerVersionsSummary = $derived(
+		crawlerVersionsSpread ? describeSpread(crawlerVersionsSpread, crawlerVersionsLegend) : ''
+	);
+	const versionsNumberFormat = new Intl.NumberFormat();
+	const versionsDayFormat = new Intl.DateTimeFormat('en-US', {
+		weekday: 'short',
+		day: 'numeric',
+		month: 'short',
+		timeZone: 'UTC'
+	});
 
 	function formatNumber(num: number): string {
 		if (num == null) return '0';
@@ -73,6 +95,7 @@
 	let datasetResultsChart: ChartInstance | null = null;
 	let indexGrowthCharts: ChartInstance[] = [];
 	let registeredWeeklyChart: ChartInstance | null = null;
+	let crawlerVersionsChart: ChartInstance | null = null;
 
 	// Canvas refs
 	let resultsIndexedCanvas: HTMLCanvasElement;
@@ -81,6 +104,8 @@
 	let datasetQueriesCanvas: HTMLCanvasElement;
 	let datasetResultsCanvas: HTMLCanvasElement;
 	let indexGrowthCanvases: HTMLCanvasElement[] = [];
+	// Bound inside a conditional block, unlike the other canvases, so it needs to be reactive.
+	let crawlerVersionsCanvas: HTMLCanvasElement | undefined = $state();
 
 	// The index is re-measured about weekly, so each point is one scan. Each metric gets its own
 	// chart with a y-axis fitted to its range: on a shared axis the weekly change is invisible.
@@ -420,6 +445,54 @@
 					}
 				});
 			});
+
+			// Crawler Versions Chart: a stacked bar of crawlers per version, per day
+			if (crawlerVersionsCanvas && crawlerVersionsSpread) {
+				const spread = crawlerVersionsSpread;
+				const legend = crawlerVersionsLegend;
+				crawlerVersionsChart = new Chart(crawlerVersionsCanvas, {
+					type: 'bar',
+					data: {
+						labels: spread.dates.map((day) => versionsDayFormat.format(new Date(day))),
+						datasets: buildDatasets(spread, legend)
+					},
+					options: {
+						responsive: true,
+						maintainAspectRatio: false,
+						interaction: { mode: 'index', intersect: false },
+						plugins: {
+							legend: { display: false },
+							title: {
+								display: true,
+								font: { size: 14, weight: 'bold' as const },
+								color: themeColor('--foreground'),
+								text: 'Crawler Versions (Last 7 Days)'
+							},
+							tooltip: {
+								itemSort: (a, b) => b.datasetIndex - a.datasetIndex,
+								callbacks: {
+									label: (item) => {
+										const version = item.dataset.label ?? '';
+										const results = resultsFor(spread, version, item.dataIndex);
+										return `${version}: ${item.parsed.y} crawlers, ${versionsNumberFormat.format(results)} results`;
+									},
+									footer: (items) => `Total: ${spread.total_crawlers[items[0].dataIndex]} crawlers`
+								}
+							}
+						},
+						scales: {
+							x: { stacked: true, grid: { display: false }, ticks: { color: textColor } },
+							y: {
+								stacked: true,
+								beginAtZero: true,
+								ticks: { color: textColor, precision: 0 },
+								grid: { color: gridColor },
+								title: { display: true, text: 'Crawlers', color: textColor }
+							}
+						}
+					}
+				});
+			}
 		} catch (err) {
 			console.error('Chart initialization failed:', err);
 			chartError = err instanceof Error ? err.message : 'Unknown error';
@@ -434,12 +507,14 @@
 			topUsersChart,
 			datasetQueriesChart,
 			datasetResultsChart,
+			crawlerVersionsChart,
 			...indexGrowthCharts
 		].forEach((chart) => {
 			if (chart) chart.destroy();
 		});
 		resultsIndexedChart = usersCrawledChart = registeredWeeklyChart = null;
 		topUsersChart = datasetQueriesChart = datasetResultsChart = null;
+		crawlerVersionsChart = null;
 		indexGrowthCharts = [];
 	}
 
@@ -516,161 +591,201 @@
 		</StatGrid>
 	</PageSection>
 
-	<Tabs bind:value={activeTab} class="w-full gap-8">
-		<TabsList class="grid w-full grid-cols-3 sm:w-md">
-			<TabsTrigger value="charts">Charts</TabsTrigger>
-			<TabsTrigger value="overview">Overview</TabsTrigger>
-			<TabsTrigger value="leaderboard">Leaderboard</TabsTrigger>
-		</TabsList>
+	{#if chartError}
+		<Card.Root class="p-4 outline-red-100 outline-solid dark:outline-red-900">
+			Chart error: {chartError}
+		</Card.Root>
+	{/if}
 
-		<TabsContent value="charts" class="flex flex-col gap-10">
-			{#if chartError}
-				<Card.Root class="p-4 outline-red-100 outline-solid dark:outline-red-900">
-					Chart error: {chartError}
-				</Card.Root>
-			{/if}
-
-			<PageSection id="crawler-activity" title="Crawler activity">
-				<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-					<Card.Root class="border p-4 sm:p-5">
-						<div class="relative h-80 w-full">
-							<canvas bind:this={resultsIndexedCanvas}></canvas>
-						</div>
-					</Card.Root>
-					<Card.Root class="border p-4 sm:p-5">
-						<div class="relative h-80 w-full">
-							<canvas bind:this={usersCrawledCanvas}></canvas>
-						</div>
-					</Card.Root>
-					<Card.Root class="border p-4 sm:p-5 lg:col-span-2">
-						<div class="relative h-80 w-full">
-							<canvas bind:this={registeredWeeklyCanvas}></canvas>
-						</div>
-					</Card.Root>
-					<Card.Root class="border p-4 sm:p-5 lg:col-span-2">
-						<div class="relative h-96 w-full">
-							<canvas bind:this={topUsersCanvas}></canvas>
-						</div>
-					</Card.Root>
-					<Card.Root class="border p-4 sm:p-5">
-						<div class="relative h-80 w-full">
-							<canvas bind:this={datasetQueriesCanvas}></canvas>
-						</div>
-					</Card.Root>
-					<Card.Root class="border p-4 sm:p-5">
-						<div class="relative h-80 w-full">
-							<canvas bind:this={datasetResultsCanvas}></canvas>
-						</div>
-					</Card.Root>
+	<PageSection id="crawler-activity" title="Crawler activity">
+		<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+			<Card.Root class="border p-4 sm:p-5">
+				<div class="relative h-80 w-full">
+					<canvas bind:this={resultsIndexedCanvas}></canvas>
 				</div>
-			</PageSection>
+			</Card.Root>
+			<Card.Root class="border p-4 sm:p-5">
+				<div class="relative h-80 w-full">
+					<canvas bind:this={usersCrawledCanvas}></canvas>
+				</div>
+			</Card.Root>
+			<Card.Root class="border p-4 sm:p-5 lg:col-span-2">
+				<div class="relative h-80 w-full">
+					<canvas bind:this={registeredWeeklyCanvas}></canvas>
+				</div>
+			</Card.Root>
+			<Card.Root class="border p-4 sm:p-5 lg:col-span-2">
+				<div class="relative h-96 w-full">
+					<canvas bind:this={topUsersCanvas}></canvas>
+				</div>
+			</Card.Root>
+			<Card.Root class="border p-4 sm:p-5">
+				<div class="relative h-80 w-full">
+					<canvas bind:this={datasetQueriesCanvas}></canvas>
+				</div>
+			</Card.Root>
+			<Card.Root class="border p-4 sm:p-5">
+				<div class="relative h-80 w-full">
+					<canvas bind:this={datasetResultsCanvas}></canvas>
+				</div>
+			</Card.Root>
+		</div>
+	</PageSection>
 
-			<PageSection id="index-growth" title="Index growth">
-				{#snippet description()}
-					The index is re-measured about once a week. Lines show the size at each scan and bars the
-					change since the previous one.
-				{/snippet}
-				{#if data.indexHistory.labels.length === 0}
-					<Card.Root class="p-4">No completed index scans yet.</Card.Root>
-				{:else}
-					<div class="grid grid-cols-1 gap-4">
-						{#each indexGrowthMetrics.keys() as i (i)}
-							<Card.Root class="border p-4 sm:p-5">
-								<div class="relative h-80 w-full">
-									<canvas bind:this={indexGrowthCanvases[i]}></canvas>
-								</div>
-							</Card.Root>
-						{/each}
-					</div>
-				{/if}
-			</PageSection>
-		</TabsContent>
-
-		<TabsContent value="overview" class="flex flex-col gap-10">
-			<PageSection id="crawler-network" title="Crawler network">
-				{#snippet description()}Over the last 30 days.{/snippet}
-				<StatGrid class="lg:grid-cols-4">
-					<Stat label="Total Active Crawlers" value={formatNumber(data.totals.usersCrawled)}>
-						{#snippet note()}Unique crawlers in 30 days{/snippet}
-					</Stat>
-					<Stat label="Total Results Indexed" value={formatNumber(data.totals.resultsIndexed)}>
-						{#snippet note()}Results submitted by crawlers{/snippet}
-					</Stat>
-					<Stat label="Avg Crawlers/Day" value={chartAverage(data.chartData.usersCrawled)}>
-						{#snippet note()}Average daily active crawlers{/snippet}
-					</Stat>
-					<Stat label="Avg Results/Day" value={dailyAverage(data.totals.resultsIndexed)}>
-						{#snippet note()}Average daily results indexed{/snippet}
-					</Stat>
-				</StatGrid>
-			</PageSection>
-
-			<PageSection id="dataset" title="Dataset">
-				{#snippet description()}Over the last 30 days.{/snippet}
-				<StatGrid class="lg:grid-cols-3">
-					<Stat label="Dataset Queries" value={formatNumber(data.totals.datasetQueries)}>
-						{#snippet note()}Autocomplete queries collected{/snippet}
-					</Stat>
-					<Stat label="Dataset Results" value={formatNumber(data.totals.datasetResults)}>
-						{#snippet note()}Search results from datasets{/snippet}
-					</Stat>
-					<Stat
-						label="Success Rate"
-						value={data.totals.datasetQueries > 0
-							? ((data.totals.datasetResults / data.totals.datasetQueries) * 100).toFixed(1) + '%'
-							: '0%'}
-					>
-						{#snippet note()}Dataset results / queries{/snippet}
-					</Stat>
-				</StatGrid>
-			</PageSection>
-
-			<PageSection id="about" title="About these metrics">
-				<dl class="text-unemphasized-2 grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2">
-					{#each metricNotes as [term, definition] (term)}
-						<div>
-							<dt class="text-foreground inline font-semibold">{term}:</dt>
-							<dd class="inline">{definition}</dd>
+	{#if crawlerVersionsSpread}
+		<PageSection id="crawler-versions" title="Crawler versions">
+			{#snippet description()}Which crawler versions are active, over the last seven days.{/snippet}
+			{#if crawlerVersionsSpread.rows.length === 0}
+				<Card.Root class="p-4">No crawler has submitted results in the last seven days.</Card.Root>
+			{:else}
+				<Card.Root class="border p-4 sm:p-5">
+					<div class="flex flex-col gap-6 md:flex-row">
+						<div class="h-96 min-w-0 flex-1" role="img" aria-label={crawlerVersionsSummary}>
+							<canvas bind:this={crawlerVersionsCanvas} class="h-full w-full"></canvas>
 						</div>
-					{/each}
-				</dl>
-			</PageSection>
-		</TabsContent>
 
-		<TabsContent value="leaderboard">
-			<PageSection id="top-contributors" title="Top contributors">
-				{#snippet actions()}
-					<div class="flex gap-1" role="group" aria-label="Period">
-						<Button
-							size="sm"
-							variant={showAllLeaderboard ? 'ghost' : 'secondary'}
-							aria-pressed={!showAllLeaderboard}
-							onclick={() => (showAllLeaderboard = false)}>Yesterday</Button
-						>
-						<Button
-							size="sm"
-							variant={showAllLeaderboard ? 'secondary' : 'ghost'}
-							aria-pressed={showAllLeaderboard}
-							onclick={() => (showAllLeaderboard = true)}>All Time</Button
-						>
+						<div class="flex shrink-0 flex-col gap-2 md:w-60">
+							<div
+								class="text-unemphasized-1 flex justify-between text-xs font-semibold tracking-wide"
+							>
+								<span>VERSION</span>
+								<span>TODAY · VS YESTERDAY</span>
+							</div>
+							{#each crawlerVersionsLegend as entry (entry.version)}
+								<div class="flex items-center gap-2 text-sm">
+									<span class="size-3 shrink-0 rounded-sm" style:background-color={entry.color}
+									></span>
+									<span class="flex-1 font-mono">{entry.version}</span>
+									<span class="font-semibold">{versionsNumberFormat.format(entry.today)}</span>
+									<span class="text-unemphasized-2 w-12 text-right text-xs"
+										>{trend(entry.change)}</span
+									>
+								</div>
+							{/each}
+							<div class="mt-1 flex items-center gap-2 border-t pt-2 text-sm font-semibold">
+								<span class="flex-1">All versions</span>
+								<span
+									>{versionsNumberFormat.format(
+										crawlerVersionsSpread.total_crawlers.at(-1) ?? 0
+									)}</span
+								>
+								<span class="w-12"></span>
+							</div>
+						</div>
 					</div>
-				{/snippet}
-				{#if showAllLeaderboard}
-					{@render leaderboard(
-						data.allTimeLeaderboard,
-						'Total Indexed Results',
-						'No data available for all time.'
-					)}
-				{:else}
-					{@render leaderboard(
-						data.yesterdayLeaderboard,
-						'Indexed Results',
-						'No data available for yesterday.'
-					)}
-				{/if}
-			</PageSection>
-		</TabsContent>
-	</Tabs>
+				</Card.Root>
+
+				<p class="text-unemphasized-2 text-sm">
+					Each bar is the crawlers that submitted results that day (UTC), split by version; hover a
+					bar for results. Today is still filling, so "vs yesterday" understates a version that is
+					growing. A crawler is a user and a device name, so several crawlers sharing one API key
+					count separately. Crawlers that send no device name count as one per user, and a crawler
+					updated during a day counts under both versions.
+				</p>
+			{/if}
+		</PageSection>
+	{/if}
+
+	<PageSection id="index-growth" title="Index growth">
+		{#snippet description()}
+			The index is re-measured about once a week. Lines show the size at each scan and bars the
+			change since the previous one.
+		{/snippet}
+		{#if data.indexHistory.labels.length === 0}
+			<Card.Root class="p-4">No completed index scans yet.</Card.Root>
+		{:else}
+			<div class="grid grid-cols-1 gap-4">
+				{#each indexGrowthMetrics.keys() as i (i)}
+					<Card.Root class="border p-4 sm:p-5">
+						<div class="relative h-80 w-full">
+							<canvas bind:this={indexGrowthCanvases[i]}></canvas>
+						</div>
+					</Card.Root>
+				{/each}
+			</div>
+		{/if}
+	</PageSection>
+
+	<PageSection id="crawler-network" title="Crawler network">
+		{#snippet description()}Over the last 30 days.{/snippet}
+		<StatGrid class="lg:grid-cols-4">
+			<Stat label="Total Active Crawlers" value={formatNumber(data.totals.usersCrawled)}>
+				{#snippet note()}Unique crawlers in 30 days{/snippet}
+			</Stat>
+			<Stat label="Total Results Indexed" value={formatNumber(data.totals.resultsIndexed)}>
+				{#snippet note()}Results submitted by crawlers{/snippet}
+			</Stat>
+			<Stat label="Avg Crawlers/Day" value={chartAverage(data.chartData.usersCrawled)}>
+				{#snippet note()}Average daily active crawlers{/snippet}
+			</Stat>
+			<Stat label="Avg Results/Day" value={dailyAverage(data.totals.resultsIndexed)}>
+				{#snippet note()}Average daily results indexed{/snippet}
+			</Stat>
+		</StatGrid>
+	</PageSection>
+
+	<PageSection id="dataset" title="Dataset">
+		{#snippet description()}Over the last 30 days.{/snippet}
+		<StatGrid class="lg:grid-cols-3">
+			<Stat label="Dataset Queries" value={formatNumber(data.totals.datasetQueries)}>
+				{#snippet note()}Autocomplete queries collected{/snippet}
+			</Stat>
+			<Stat label="Dataset Results" value={formatNumber(data.totals.datasetResults)}>
+				{#snippet note()}Search results from datasets{/snippet}
+			</Stat>
+			<Stat
+				label="Success Rate"
+				value={data.totals.datasetQueries > 0
+					? ((data.totals.datasetResults / data.totals.datasetQueries) * 100).toFixed(1) + '%'
+					: '0%'}
+			>
+				{#snippet note()}Dataset results / queries{/snippet}
+			</Stat>
+		</StatGrid>
+	</PageSection>
+
+	<PageSection id="top-contributors" title="Top contributors">
+		{#snippet actions()}
+			<div class="flex gap-1" role="group" aria-label="Period">
+				<Button
+					size="sm"
+					variant={showAllLeaderboard ? 'ghost' : 'secondary'}
+					aria-pressed={!showAllLeaderboard}
+					onclick={() => (showAllLeaderboard = false)}>Yesterday</Button
+				>
+				<Button
+					size="sm"
+					variant={showAllLeaderboard ? 'secondary' : 'ghost'}
+					aria-pressed={showAllLeaderboard}
+					onclick={() => (showAllLeaderboard = true)}>All Time</Button
+				>
+			</div>
+		{/snippet}
+		{#if showAllLeaderboard}
+			{@render leaderboard(
+				data.allTimeLeaderboard,
+				'Total Indexed Results',
+				'No data available for all time.'
+			)}
+		{:else}
+			{@render leaderboard(
+				data.yesterdayLeaderboard,
+				'Indexed Results',
+				'No data available for yesterday.'
+			)}
+		{/if}
+	</PageSection>
+
+	<PageSection id="about" title="About these metrics">
+		<dl class="text-unemphasized-2 grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2">
+			{#each metricNotes as [term, definition] (term)}
+				<div>
+					<dt class="text-foreground inline font-semibold">{term}:</dt>
+					<dd class="inline">{definition}</dd>
+				</div>
+			{/each}
+		</dl>
+	</PageSection>
 </PageContainer>
 
 {#snippet leaderboard(

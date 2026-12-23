@@ -1,4 +1,5 @@
 import { API_BASE } from '#lib/api.ts';
+import { accessFromStatus, type CrawlerVersionSpread } from '#lib/crawler-versions.ts';
 import type { PageServerLoad } from './$types';
 
 function indexChanges(values: number[]): (number | null)[] {
@@ -75,6 +76,19 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		}
 	} catch (err) {
 		console.error('Error fetching all-time leaderboard:', err);
+	}
+
+	// Fetch the spread of crawler versions seen in the last seven days.
+	let crawlerVersions:
+		| { access: 'ok'; spread: CrawlerVersionSpread }
+		| { access: 'denied' | 'error' };
+	try {
+		const versionsRes = await fetch(`${API_BASE}/api/v1/platform/crawler-versions`);
+		const access = accessFromStatus(versionsRes.status);
+		crawlerVersions = access === 'ok' ? { access, spread: await versionsRes.json() } : { access };
+	} catch (err) {
+		console.error('Error fetching crawler versions:', err);
+		crawlerVersions = { access: 'error' };
 	}
 
 	// Prepare chart data for the last 30 days
@@ -158,6 +172,7 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		stats,
 		yesterdayLeaderboard,
 		allTimeLeaderboard,
+		crawlerVersions,
 		chartData: {
 			labels,
 			usersCrawled: usersCrawledData,

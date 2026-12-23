@@ -1,5 +1,6 @@
 import { API_BASE } from '#lib/api.ts';
 import { decodeJwtPayload } from '#lib/server/auth-tokens.ts';
+import { loadProblem, type Device, type DeviceActivity, type LoadProblem } from '#lib/devices.ts';
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
@@ -88,6 +89,18 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
 		console.error('Error fetching supporter history:', err);
 	}
 
+	// Fetch the user's devices and their activity, shown in the Devices section below.
+	const headers = { Authorization: 'Bearer ' + accessToken };
+	const [devicesRes, activityRes] = await Promise.all([
+		fetch(`${API_BASE}/api/v1/platform/devices/`, { headers }),
+		fetch(`${API_BASE}/api/v1/platform/devices/activity/`, { headers })
+	]);
+
+	const devices: Device[] = devicesRes.ok ? await devicesRes.json() : [];
+	// Counts are a bonus: without them the table still lists the devices.
+	const activity: DeviceActivity[] = activityRes.ok ? await activityRes.json() : [];
+	const devicesProblem: LoadProblem | null = devicesRes.ok ? null : loadProblem(devicesRes.status);
+
 	const indexDaily = userStats.results_indexed_daily || {};
 	const totalIndexed = Object.values(indexDaily).reduce((sum, v) => sum + v, 0);
 
@@ -115,6 +128,9 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
 			indexed: indexedData
 		},
 		dateJoined,
-		supporterMonths
+		supporterMonths,
+		devices: devices.sort((a, b) => Date.parse(b.last_seen) - Date.parse(a.last_seen)),
+		activityByDevice: Object.fromEntries(activity.map((a) => [a.device_id, a])),
+		devicesProblem
 	};
 };

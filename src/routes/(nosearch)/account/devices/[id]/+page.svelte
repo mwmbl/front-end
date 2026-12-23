@@ -97,7 +97,7 @@
 		{data.device ? deviceName(data.device) : 'Device'}
 	</h2>
 	<p class="text-sm">
-		<a href="/account/devices" class="text-accent-text underline">Back to your devices</a>
+		<a href="/account/stats" class="text-accent-text underline">Back to your devices</a>
 	</p>
 	<hr class="my-2" />
 

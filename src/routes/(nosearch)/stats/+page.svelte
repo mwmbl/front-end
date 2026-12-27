@@ -614,11 +614,65 @@
 					<canvas bind:this={registeredWeeklyCanvas}></canvas>
 				</div>
 			</Card.Root>
-			<Card.Root class="border p-4 sm:p-5 lg:col-span-2">
-				<div class="relative h-96 w-full">
-					<canvas bind:this={topUsersCanvas}></canvas>
-				</div>
-			</Card.Root>
+		</div>
+	</PageSection>
+
+	<PageSection id="top-contributors" title="Top contributors">
+		{#snippet actions()}
+			<div class="flex gap-1" role="group" aria-label="Period">
+				<Button
+					size="sm"
+					variant={showAllLeaderboard ? 'ghost' : 'secondary'}
+					aria-pressed={!showAllLeaderboard}
+					onclick={() => (showAllLeaderboard = false)}>Yesterday</Button
+				>
+				<Button
+					size="sm"
+					variant={showAllLeaderboard ? 'secondary' : 'ghost'}
+					aria-pressed={showAllLeaderboard}
+					onclick={() => (showAllLeaderboard = true)}>All Time</Button
+				>
+			</div>
+		{/snippet}
+		{#if showAllLeaderboard}
+			{@render leaderboard(
+				data.allTimeLeaderboard,
+				'Total Indexed Results',
+				'No data available for all time.'
+			)}
+		{:else}
+			{@render leaderboard(
+				data.yesterdayLeaderboard,
+				'Indexed Results',
+				'No data available for yesterday.'
+			)}
+		{/if}
+		<Card.Root class="border p-4 sm:p-5">
+			<div class="relative h-96 w-full">
+				<canvas bind:this={topUsersCanvas}></canvas>
+			</div>
+		</Card.Root>
+	</PageSection>
+
+	<PageSection id="dataset" title="Dataset">
+		{#snippet description()}Over the last 30 days.{/snippet}
+		<StatGrid class="lg:grid-cols-3">
+			<Stat label="Dataset Queries" value={formatNumber(data.totals.datasetQueries)}>
+				{#snippet note()}Autocomplete queries collected{/snippet}
+			</Stat>
+			<Stat label="Dataset Results" value={formatNumber(data.totals.datasetResults)}>
+				{#snippet note()}Search results from datasets{/snippet}
+			</Stat>
+			<Stat
+				label="Success Rate"
+				value={data.totals.datasetQueries > 0
+					? ((data.totals.datasetResults / data.totals.datasetQueries) * 100).toFixed(1) + '%'
+					: '0%'}
+			>
+				{#snippet note()}Dataset results / queries{/snippet}
+			</Stat>
+		</StatGrid>
+		<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
 			<Card.Root class="border p-4 sm:p-5">
 				<div class="relative h-80 w-full">
 					<canvas bind:this={datasetQueriesCanvas}></canvas>
@@ -630,6 +684,24 @@
 				</div>
 			</Card.Root>
 		</div>
+	</PageSection>
+
+	<PageSection id="crawler-network" title="Crawler network">
+		{#snippet description()}Over the last 30 days.{/snippet}
+		<StatGrid class="lg:grid-cols-4">
+			<Stat label="Total Active Crawlers" value={formatNumber(data.totals.usersCrawled)}>
+				{#snippet note()}Unique crawlers in 30 days{/snippet}
+			</Stat>
+			<Stat label="Total Results Indexed" value={formatNumber(data.totals.resultsIndexed)}>
+				{#snippet note()}Results submitted by crawlers{/snippet}
+			</Stat>
+			<Stat label="Avg Crawlers/Day" value={chartAverage(data.chartData.usersCrawled)}>
+				{#snippet note()}Average daily active crawlers{/snippet}
+			</Stat>
+			<Stat label="Avg Results/Day" value={dailyAverage(data.totals.resultsIndexed)}>
+				{#snippet note()}Average daily results indexed{/snippet}
+			</Stat>
+		</StatGrid>
 	</PageSection>
 
 	{#if crawlerVersionsSpread}
@@ -703,76 +775,6 @@
 					</Card.Root>
 				{/each}
 			</div>
-		{/if}
-	</PageSection>
-
-	<PageSection id="crawler-network" title="Crawler network">
-		{#snippet description()}Over the last 30 days.{/snippet}
-		<StatGrid class="lg:grid-cols-4">
-			<Stat label="Total Active Crawlers" value={formatNumber(data.totals.usersCrawled)}>
-				{#snippet note()}Unique crawlers in 30 days{/snippet}
-			</Stat>
-			<Stat label="Total Results Indexed" value={formatNumber(data.totals.resultsIndexed)}>
-				{#snippet note()}Results submitted by crawlers{/snippet}
-			</Stat>
-			<Stat label="Avg Crawlers/Day" value={chartAverage(data.chartData.usersCrawled)}>
-				{#snippet note()}Average daily active crawlers{/snippet}
-			</Stat>
-			<Stat label="Avg Results/Day" value={dailyAverage(data.totals.resultsIndexed)}>
-				{#snippet note()}Average daily results indexed{/snippet}
-			</Stat>
-		</StatGrid>
-	</PageSection>
-
-	<PageSection id="dataset" title="Dataset">
-		{#snippet description()}Over the last 30 days.{/snippet}
-		<StatGrid class="lg:grid-cols-3">
-			<Stat label="Dataset Queries" value={formatNumber(data.totals.datasetQueries)}>
-				{#snippet note()}Autocomplete queries collected{/snippet}
-			</Stat>
-			<Stat label="Dataset Results" value={formatNumber(data.totals.datasetResults)}>
-				{#snippet note()}Search results from datasets{/snippet}
-			</Stat>
-			<Stat
-				label="Success Rate"
-				value={data.totals.datasetQueries > 0
-					? ((data.totals.datasetResults / data.totals.datasetQueries) * 100).toFixed(1) + '%'
-					: '0%'}
-			>
-				{#snippet note()}Dataset results / queries{/snippet}
-			</Stat>
-		</StatGrid>
-	</PageSection>
-
-	<PageSection id="top-contributors" title="Top contributors">
-		{#snippet actions()}
-			<div class="flex gap-1" role="group" aria-label="Period">
-				<Button
-					size="sm"
-					variant={showAllLeaderboard ? 'ghost' : 'secondary'}
-					aria-pressed={!showAllLeaderboard}
-					onclick={() => (showAllLeaderboard = false)}>Yesterday</Button
-				>
-				<Button
-					size="sm"
-					variant={showAllLeaderboard ? 'secondary' : 'ghost'}
-					aria-pressed={showAllLeaderboard}
-					onclick={() => (showAllLeaderboard = true)}>All Time</Button
-				>
-			</div>
-		{/snippet}
-		{#if showAllLeaderboard}
-			{@render leaderboard(
-				data.allTimeLeaderboard,
-				'Total Indexed Results',
-				'No data available for all time.'
-			)}
-		{:else}
-			{@render leaderboard(
-				data.yesterdayLeaderboard,
-				'Indexed Results',
-				'No data available for yesterday.'
-			)}
 		{/if}
 	</PageSection>
 
